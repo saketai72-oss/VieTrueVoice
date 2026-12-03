@@ -22,9 +22,9 @@ from src.app.decision import (
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_temperature_scaling_effective_parameters():
-    """T_calib is 16.0 and effective k is 1 / 16.0 = 0.0625."""
-    assert T_CALIB == 16.0
-    assert PLATT_SCALE_K == pytest.approx(0.0625, abs=1e-5)
+    """T_calib is 6.0 (Dev NLL calibrated for v0.9.4) and effective k is 1 / 6.0."""
+    assert T_CALIB == 6.0
+    assert PLATT_SCALE_K == pytest.approx(1.0 / 6.0, abs=1e-5)
     assert BORDERLINE_THRESHOLD == 8.0
 
 
@@ -40,46 +40,42 @@ def test_confidence_at_threshold_is_exactly_50_percent():
 # ─────────────────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("score_diff", [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0])
-def test_near_threshold_confidence_bounded_in_50_to_75_percent(score_diff):
-    """Near threshold (|s - thr| <= 8.0), confidence must stay within [50%, 75%]."""
+def test_near_threshold_confidence_bounded_in_50_to_80_percent(score_diff):
+    """Near threshold (|s - thr| <= 8.0), confidence must stay cautious within [50%, 80%]."""
     conf = platt_calibrator(raw_score=score_diff, threshold=0.0)
-    assert 0.50 <= conf <= 0.75, f"Confidence {conf:.4f} outside [0.50, 0.75] at diff={score_diff}"
+    assert 0.50 <= conf <= 0.80, f"Confidence {conf:.4f} outside [0.50, 0.80] at diff={score_diff}"
 
 
 def test_anti_saturation_moderate_logits():
-    """Moderate logits (+10 to +30) must NOT prematurely saturate to 99.9%.
+    """Typical v0.9.4 logits (+10 to +20) map cleanly without premature 99.9% saturation.
 
-    Under old steep k=0.3569:
-      s=+10 gave 97.3%
-      s=+20 gave 99.9% (premature saturation)
-      s=+30 gave 99.9%
-    Under Temperature Scaling T=16.0 (k=0.0625):
-      s=+10 gives ~65.1%
-      s=+20 gives ~77.7%
-      s=+30 gives ~86.7%
-    All are strictly < 90.0%.
+    Under Temperature Scaling T=6.0 (k=0.1667, Dev NLL fitted on v0.9.4):
+      s=+10 gives ~84.1%
+      s=+15 gives ~92.4%
+      s=+20 gives ~96.6%
+    None prematurely saturate to 99.9%.
     """
     conf_10 = platt_calibrator(10.0, threshold=0.0)
+    conf_15 = platt_calibrator(15.0, threshold=0.0)
     conf_20 = platt_calibrator(20.0, threshold=0.0)
-    conf_30 = platt_calibrator(30.0, threshold=0.0)
 
-    assert conf_10 == pytest.approx(0.6514, abs=1e-3)
-    assert conf_20 == pytest.approx(0.7773, abs=1e-3)
-    assert conf_30 == pytest.approx(0.8670, abs=1e-3)
+    assert conf_10 == pytest.approx(0.8411, abs=1e-3)
+    assert conf_15 == pytest.approx(0.9241, abs=1e-3)
+    assert conf_20 == pytest.approx(0.9656, abs=1e-3)
 
-    assert conf_10 < 0.70
-    assert conf_20 < 0.80
-    assert conf_30 < 0.90
+    assert conf_10 < 0.88
+    assert conf_15 < 0.95
+    assert conf_20 < 0.98
 
 
 def test_strong_logits_reach_high_confidence():
-    """Only very strong logits (|s| >= 40..48) reach high confidence (> 92% - 95%)."""
-    conf_40 = platt_calibrator(40.0, threshold=0.0)
-    conf_48 = platt_calibrator(48.0, threshold=0.0)
+    """Strong v0.9.4 logits (|s| >= 15..20) reach high confidence (> 92% - 96%) with NIST 99.9% cap."""
+    conf_15 = platt_calibrator(15.0, threshold=0.0)
+    conf_20 = platt_calibrator(20.0, threshold=0.0)
     conf_extreme = platt_calibrator(100.0, threshold=0.0)
 
-    assert conf_40 >= 0.92
-    assert conf_48 >= 0.95
+    assert conf_15 >= 0.92
+    assert conf_20 >= 0.96
     assert conf_extreme <= 0.9990  # Guardrail prevents 100.0% certainty explosion
 
 
@@ -111,7 +107,7 @@ def test_classify_score_defaults_to_platt_calibrator():
     res = classify_score(10.0, threshold=0.0)
     assert res.confidence_calibrated is True
     assert res.confidence is not None
-    assert res.confidence == pytest.approx(0.6514, abs=1e-3)
+    assert res.confidence == pytest.approx(0.8411, abs=1e-3)
     assert res.is_bonafide is True
     assert res.prediction == "BONA_FIDE"
     assert res.label == 1

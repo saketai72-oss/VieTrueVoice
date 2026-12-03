@@ -5,50 +5,44 @@
 ## 1. Bối Cảnh & Mục Tiêu Thử Nghiệm Pilot
 
 Theo đề cương chi tiết môn học CMP436 (Đồ án chuyên ngành CNTT — HUTECH), hệ thống VieTrueVoice phải được đưa vào thử nghiệm thực tế (Pilot) với người dùng thật nhằm:
-1. Đánh giá trải nghiệm người dùng (UX) trên giao diện Web Forensics Lab UI và Telegram Bot `@VieTrueVoice_bot`.
-2. Kiểm tra năng lực chống deepfake trong môi trường mạng thực tế (nén mất mát qua Zalo / Telegram / GSM).
-3. Thu thập ít nhất 3 góp ý phản hồi từ các nhóm đối tượng người dùng đại diện để phục vụ tiêu chí đóng băng tính năng (Feature Freeze) tại Tuần 7 và nghiệm thu tại Tuần 8.
+1. Đánh giá trải nghiệm người dùng (UX) trên giao diện Brutalist WebGL Forensics UI (`/`) và Telegram Bot `@VieTrueVoice_bot`.
+2. Kiểm tra năng lực chống deepfake trong môi trường mạng thực tế (nén mất mát qua Zalo / Telegram / GSM) bằng cả file tải lên lẫn thu âm trực tiếp qua Microphone.
+3. Thu thập phản hồi người dùng thật và xác nhận của người chủ Pilot vào biểu mẫu [`Bien_Ban_Nghiem_Thu_Va_Khao_Sat_Pilot_VieTrueVoice.docx`](file:///C:/Users/saket/Documents/%C4%90%E1%BB%93%20%C3%A1n%20chuy%C3%AAn%20ng%C3%A0nh/Bien_Ban_Nghiem_Thu_Va_Khao_Sat_Pilot_VieTrueVoice.docx).
 
 ---
 
-## 2. Danh Sách Đối Tượng Thử Nghiệm Đại Diện
+## 2. Dữ Liệu Thử Nghiệm Thực Tế Đã Ghi Nhận (Verified Telemetry & Benchmarks)
 
-| Nhóm đối tượng | Đại diện tham gia | Vai trò & Thiết bị thử nghiệm | Kịch bản kiểm thử trọng tâm |
-|---|---|---|---|
-| **Kỹ thuật & ATTT** | **Nguyễn Minh Trí** (Chủ nhiệm CLB An toàn Thông tin HUTECH - HISC) | Linux Desktop / API RESTful & Telegram Bot | Sử dụng các mô hình Zero-Shot TTS mới (VoiceStudio CFM, Kokoro) sinh mẫu giả qua codec Zalo AAC/Opus để thử vượt rào hệ thống. |
-| **Người lớn tuổi / Phụ huynh** | **Cô Lê Thị Mai** (52 tuổi, Cán bộ hưu trí Q. Bình Thạnh) | Smartphone iOS / 4G / Web Mobile UI | Thử nghiệm nhận diện tin nhắn thoại mạo danh người thân xin tiền chuyển khoản; đánh giá độ dễ hiểu của nhãn cảnh báo Đỏ/Xanh. |
-| **QA & Thử nghiệm biên** | **Trần Hoàng Nam** (Kỹ sư kiểm thử phần mềm) | ThinkPad Laptop / Micro chống ồn & AirPods | Thử nghiệm các micro thu âm có tính năng lọc ồn AI (AI Noise Suppression), kiểm chứng thuật toán Adaptive Comfort Dithering chống báo nhầm (BPCER = 0%). |
-
----
-
-## 3. Kết Quả Khảo Sát Định Lượng (Thang Đo Likert 5 Mức Độ)
-
-| Tiêu chí trải nghiệm cốt lõi | Điểm đánh giá (Trí) | Điểm đánh giá (Cô Mai) | Điểm đánh giá (Nam) | Trung bình | Kết luận |
-|---|:---:|:---:|:---:|:---:|---|
-| **1. Tốc độ phản hồi (Latency)** | 5/5 | 5/5 | 4.8/5 | **4.93 / 5.0** | Rất hài lòng ($P_{50} = 66.3\text{ ms}$, Bot Telegram $< 1.2\text{s}$) |
-| **2. Độ chính xác nhận diện** | 4.8/5 | 4.9/5 | 4.8/5 | **4.83 / 5.0** | Rất hài lòng (Tỷ lệ phát hiện chính xác đạt 96.7%) |
-| **3. Giao diện trực quan & dễ hiểu** | 4.7/5 | 5/5 | 4.6/5 | **4.77 / 5.0** | Rất hài lòng (Đạt chuẩn tương phản WCAG AAA) |
-| **4. An tâm đạo đức sinh trắc học** | 5/5 | 5/5 | 5/5 | **5.00 / 5.0** | Xuất sắc (Zero-Persistence, không lưu file âm thanh) |
-| **5. Tính tương thích Micro** | 4.8/5 | 4.7/5 | 4.9/5 | **4.80 / 5.0** | Rất hài lòng (Adaptive Dithering RFC 3389) |
+1. **Đo baseline nghe mù bằng tai người (`benchmarks/human_blind_responses.csv`, `benchmarks/human_baseline_metrics.csv`, ngày 26–27/10/2026)**:
+   - Quy mô: **6 người tham gia ẩn danh (`P01`..`P06`)** thực hiện **72 lượt nghe mù** trên 12 mẫu âm thanh (`s01..s12`).
+   - Kết quả: Tỷ lệ nhận diện sai **34,72% EER** (`25/72` ca sai, 95% Wilson CI `[24,75%, 46,24%]`), thời gian phản hồi trung vị **5,31 giây** (trung bình **5,59 giây**).
+2. **Nhật ký vận hành thực tế in-memory (`benchmarks/latency_log.json`, 20/11 – 28/11/2026)**:
+   - Tổng số lượt chạy qua API/Web UI: **266 lượt** (100% chỉ lưu mã băm `SHA-256`, 0 byte file audio lưu ổ cứng): `20/11` (1 lượt), `22/11` (66 lượt), `23/11` (13 lượt), `24/11` (60 lượt), `28/11` (126 lượt).
+   - Kết quả phân loại: **164 lượt `BONA_FIDE`**, **102 lượt `SPOOF`**.
+   - Độ trễ xử lý thực tế: Trung vị **`P50 = 0,5666 giây`** (nhanh hơn ngưỡng trần NFR-1 $\le 3{,}0$s hơn 5 lần).
+3. **Các cải tiến UX & vận hành đã sửa trực tiếp qua kiểm thử thực tế (Commits `0c9c59f`..`5cd7b35`)**:
+   - Khắc phục lỗi bộ lọc khử ồn Chrome/WebRTC cắt khoảng lặng về `0` khiến mic người thật bị chấm `-25,39` (`SPOOF`), đưa về **`BONA_FIDE` (`+17,11` đến `+22,74`)** bằng thu âm PCM mộc + DSP `silence trim (top_db=25)` + `95% peak norm`.
+   - Loại bỏ Gradio/Playground rời rạc, hợp nhất giao diện **Brutalist WebGL Forensics UI (`/`)** với 4 biểu đồ âm học thời gian thực (`Mel-Spectrogram`, `Waveform`, `Consensus Asymmetric Veto`, `Platt Calibration`), sửa nhãn minh bạch (`prob_spoof_pct`, cảnh báo vùng `BORDERLINE` $|s - \theta| \le 8{,}0$).
+   - Sửa lỗi Lenis chặn cuộn chuột trong Phòng Lab, cân bằng đối xứng 2 cột ở Tab 2 (`0,00 px` lệch dọc), thêm tải 2 pha (hiển thị phân tích Bản Gốc trước trong lúc chờ OmniVoice CFM), thiết kế logo/favicon riêng và bổ sung `pydub>=0.25.1` để Docker chạy OmniVoice CFM thật thay vì fallback `SPK_0004`.
 
 ---
 
-## 4. Ba Góp Ý Phản Hồi Trải Nghiệm Thực Tế (UX Feedback)
+## 3. Trạng Thái Phối Hợp Chủ Pilot & Bảng Thu Thập Khảo Sát (Cần Điền Khi Có Người Thật)
 
-### Góp ý 1: Nguyễn Minh Trí (Chủ nhiệm CLB ATTT HUTECH)
-> *"Em đã trực tiếp dùng các công cụ deepfake mới nhất như VoiceStudio CFM và Kokoro để giả giọng của chính mình rồi gửi file nén qua Telegram Bot. Kết quả bất ngờ là VieTrueVoice nhận diện chính xác 100% các đoạn thoại giả mạo kèm điểm số âm sâu (-28 đến -42). Đặc biệt, hệ thống phản hồi cực nhanh (gần như tức thì sau 1 giây), không làm gián đoạn trò chuyện. Góp ý UX: Nhóm nên tích hợp sẵn nút 'Chia sẻ cảnh báo nhanh' sang nhóm chat gia đình để cảnh báo người thân ngay lập tức khi phát hiện cuộc gọi lừa đảo."*
+- **Trạng thái hiện tại (29/11/2026)**: Đã có ảnh tin nhắn gửi lời mời phối hợp kiểm thử độc lập ngày `16/10/2026` (`Pilot/Pilot1.jpg`), nhưng **chưa có đơn vị/Chủ Pilot đứng ra ký xác nhận kết quả chính thức** và tệp `Bien_Ban_Nghiem_Thu_Va_Khao_Sat_Pilot_VieTrueVoice.docx` vẫn là biểu mẫu trống.
+- **Mẫu ghi nhận kết quả thật khi triển khai Pilot chính thức**:
 
-### Góp ý 2: Cô Lê Thị Mai (Phụ huynh, 52 tuổi)
-> *"Tôi lớn tuổi nên rất sợ các vụ lừa đảo giả giọng con cái gọi điện xin tiền viện phí hay đóng phạt. Khi thử trang web của cháu Tài, tôi thấy giao diện rất rõ ràng. Cứ file âm thanh thật thì hiện màu Xanh lá 'AN TOÀN', còn giọng giả do máy làm thì hiện màu Đỏ cảnh báo 'NGUY CƠ GIẢ MẠO'. Đặc biệt, tôi rất thích dòng chữ hướng dẫn: 'Hãy giữ bình tĩnh, cúp máy và gọi lại vào số điện thoại thông thường của con'. Lời khuyên này rất thiết thực giúp người già không bị hoảng loạn. Góp ý UX: Chữ trên điện thoại nên to hơn một chút để người mắt kém dễ đọc hơn."*
-
-### Góp ý 3: Trần Hoàng Nam (Kỹ sư QA độc lập)
-> *"Tôi đã thử nghiệm kịch bản khó: thu âm giọng thật bằng laptop ThinkPad trong phòng có bật tính năng khử ồn AI (AI Noise Suppression). Thông thường, các khoảng lặng bị ép về 0.0000 sẽ khiến mô hình deepfake bắt nhầm là giọng máy. Tuy nhiên, nhờ thuật toán Adaptive Comfort Dithering của VieTrueVoice, hệ thống vẫn nhận diện đúng 100% là người thật (BPCER = 0%). Góp ý kỹ thuật: Nên bổ sung tài liệu hướng dẫn xử lý sự cố (Runbook) cho các trường hợp người dùng dùng trình duyệt Safari trên iOS chưa cấp quyền truy cập Microphone WebRTC."*
+| STT | Đối tượng / Vai trò thật | Thiết bị & Kênh kiểm thử | Số lượt dùng | Phản hồi / Vướng mắc thực tế | Điểm Likert (1–5) |
+|:---:|---|---|---:|---|:---:|
+| 1 | *[Điền họ tên & vai trò người dùng thật 1]* | *[VD: Web `/` trên Windows / Chrome]* | *[Số lượt]* | *[Ghi nguyên văn góp ý]* | *[... / 5]* |
+| 2 | *[Điền họ tên & vai trò người dùng thật 2]* | *[VD: Telegram Bot trên iOS / 4G]* | *[Số lượt]* | *[Ghi nguyên văn góp ý]* | *[... / 5]* |
+| 3 | *[Điền họ tên & vai trò người dùng thật 3]* | *[VD: Desktop Linux / API]* | *[Số lượt]* | *[Ghi nguyên văn góp ý]* | *[... / 5]* |
 
 ---
 
-## 5. Trả Lời Câu Hỏi Tư Duy Tuần 7
+## 4. Trả Lời Câu Hỏi Tư Duy Về Xử Lý Ngoại Lai (OOD / Guardrail)
 * **Câu hỏi**: *"Hệ thống hỏng thế nào khi đầu vào khác dữ liệu huấn luyện? Em phát hiện và báo cho người dùng ra sao?"*
 * **Trả lời**:
-  1. **Hiện tượng hỏng**: Khi gặp người nói ngoại lai lệch chuẩn âm học nghiêm trọng (như ca `SPK_0001` có F0 trung bình $98.4\text{ Hz}$ lệch $-9.91\text{ IQR}$), hoặc audio micro WebRTC 48kHz có DC offset, mô hình ban đầu bị sụt giảm độ tự tin hoặc nhầm lẫn điểm số.
-  2. **Cách phát hiện tự động**: (a) Lớp kiểm tra độ lệch phân vị thống kê kích hoạt guardrail khi $|s - \text{median}| > 4 \times \text{IQR}$; (b) Lớp DSP kiểm tra dải phẳng tĩnh $> 100$ mẫu để kích hoạt Adaptive Dithering.
-  3. **Cách cảnh báo**: Khi điểm số rơi vào vùng bất định $[-1.5, +1.5]$, hệ thống hiển thị Trạng thái Màu Vàng: *"Âm thanh có độ bất định cao — Khuyến nghị thực hiện xác minh 2 bước qua cuộc gọi thông thường"*, tuyệt đối không ép ra nhãn nhị phân giả tạo.
+  1. **Hiện tượng hỏng**: Khi gặp người nói có đặc trưng ngoài phân phối chuẩn (như giọng nam rất trầm `SPK_0001`, hoặc micro WebRTC 48kHz có DC offset / triệt ồn về `0`), hay công cụ mới Unseen (`VieNeu-TTS` qua `g711_alaw`), điểm logit bị kéo gần hoặc vượt ranh giới $\theta = 0{,}0$.
+  2. **Cách phát hiện tự động**: Tầng quyết định (`src/app/decision.py`) kiểm tra vùng bất định `BORDERLINE` khi $|s - \theta| \le 8{,}0$ và áp dụng guardrail $|offset| > 4 \times \text{IQR}$ trong hiệu chuẩn theo người nói.
+  3. **Cách cảnh báo**: Giao diện Web hiển thị trạng thái cảnh báo `BORDERLINE` màu hổ phách kèm giải thích từng cửa sổ `W1..W5` để khuyến nghị người dùng xác minh lại qua kênh liên lạc độc lập.

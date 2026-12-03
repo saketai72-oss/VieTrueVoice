@@ -5,7 +5,7 @@
  *   1. Mel-Spectrogram Heatmap (Magma/Thermal LUT + Slaney 3.4kHz & 4.0kHz cutoffs)
  *   2. Waveform Oscilloscope (colored by BONA_FIDE / SPOOF / BORDERLINE verdict)
  *   3. Multi-Window Consensus Asymmetric Veto Bar Chart + Anomaly Risk Heatbar
- *   4. Platt Calibration Curve (T=16.0, [-8,+8] Borderline Zone) & 3-Band Energy Bars
+ *   4. Platt Calibration Curve (T=6.0, [-8,+8] Borderline Zone) & 3-Band Energy Bars
  */
 (function () {
   'use strict';
@@ -528,7 +528,7 @@
   }
 
   /**
-   * 4. Platt Calibration Curve (T=16.0) & 3-Band Frequency Energy Bars
+   * 4. Platt Calibration Curve (T=6.0) & 3-Band Frequency Energy Bars
    */
   function renderPlattAndBands(canvas, rawScore, threshold, plattCurve, bandEnergy, isBorderline) {
     const setup = setupHiDPICanvas(canvas, 230);
@@ -537,8 +537,8 @@
 
     const theta = Number.isFinite(Number(threshold)) ? Number(threshold) : 0.0;
     const score = Number.isFinite(Number(rawScore)) ? Number(rawScore) : 0.0;
-    const scaleK = (plattCurve && Number(plattCurve.scale_k)) || 0.0625;
-    const tempT = (plattCurve && Number(plattCurve.temperature)) || 16.0;
+    const scaleK = (plattCurve && Number(plattCurve.scale_k)) || (1 / 6.0);
+    const tempT = (plattCurve && Number(plattCurve.temperature)) || 6.0;
     const borderMargin = (plattCurve && Number(plattCurve.borderline_margin)) || 8.0;
 
     const splitHorizontal = w >= 480;

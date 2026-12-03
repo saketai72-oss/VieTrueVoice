@@ -129,9 +129,9 @@ def calibrate_by_enrollment(
     )
 
 
-# Temperature Scaling parameter calibrated for AM-Softmax logit range [-50, +50]
-T_CALIB: float = 16.0
-PLATT_SCALE_K: float = 1.0 / T_CALIB  # k_eff = 0.0625, eliminates premature 99.9% saturation
+# Temperature Scaling parameter calibrated via Balanced-NLL on v0.9.4 Dev set (N=12,405; T*=5.45 -> T=6.0)
+T_CALIB: float = 6.0
+PLATT_SCALE_K: float = 1.0 / T_CALIB  # k_eff = 0.1667, matched to v0.9.4 head_blend_a0.75 logit scale
 
 # Margin around threshold requiring forensic audit and uncertainty warning
 BORDERLINE_THRESHOLD: float = 8.0
@@ -142,14 +142,14 @@ def platt_calibrator(
     threshold: float = 0.0,
     window_scores: list[float] | np.ndarray | None = None,
 ) -> float:
-    """Calculate calibrated posterior probability of the predicted class using Platt Scaling & Temperature Scaling.
+    """Calculate calibrated posterior probability of the predicted class using Platt / Temperature Scaling.
 
-    Fitted for AM-Softmax logit scale [-50, +50] with temperature T_calib = 16.0 (k_eff = 0.0625).
+    Fitted via Balanced-NLL on v0.9.4 Dev set (N=12,405, 0% Test/5-SPK leakage; T*=5.45 -> T_calib=6.0).
     Guarantees:
       - At raw_score == threshold: confidence is exactly 50.0%.
-      - Near threshold (|raw_score - threshold| <= 8.0): confidence remains bounded in [50%, 75%].
-      - Moderate logits (+10 to +30) do not prematurely saturate to 99.9%.
-      - Only very strong logits (|raw_score - threshold| >= 40.0) reach high confidence (> 92-95%).
+      - Near threshold (|raw_score - threshold| <= 8.0): confidence stays cautious in [50%, 79.1%].
+      - Typical v0.9.4 logits (+13 to +20) map cleanly to ~90% - 96.6% without premature 99.9% saturation.
+      - Extreme logits are clamped at 99.9% (NIST forensic guardrail).
       - Multi-window variance penalty: if window_scores has std > 6.0, discounts confidence towards 0.50.
     """
     diff = float(raw_score - threshold)
@@ -177,7 +177,7 @@ def classify_score(
 
     STUBBORN_FACT: Raw model score >= threshold is classified as BONA_FIDE (label 1),
     otherwise SPOOF (label 0).
-    Defaults to platt_calibrator (Temperature Scaling T=16.0, k_eff=0.0625).
+    Defaults to platt_calibrator (Temperature Scaling T=6.0, k_eff=0.1667).
     Sets is_borderline=True and risk_level='BORDERLINE' when |raw_score - threshold| <= 8.0.
     """
     is_bonafide = bool(raw_score >= threshold)

@@ -93,7 +93,7 @@ def test_predict_returns_contract_and_logs_only_audio_hash(client, tmp_path):
     assert payload["prediction"] == "BONA_FIDE"
     assert payload["label"] == 1
     assert payload["confidence"] is not None
-    assert payload["confidence"] == pytest.approx(0.5156, abs=1e-3)
+    assert payload["confidence"] == pytest.approx(0.5416, abs=1e-3)
     assert payload["confidence_calibrated"] is True
     assert payload["threshold"] == 0.0
     assert payload["raw_score"] == 1.0

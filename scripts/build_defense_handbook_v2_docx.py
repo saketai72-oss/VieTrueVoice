@@ -70,7 +70,7 @@ def build_document_v2():
     normal_style.font.color.rgb = RGBColor(30, 30, 30)
 
     tmp_fig_dir = _ROOT / "out" / "_tmp_handbook_figs"
-    print("[*] Generating 8 high-resolution (300 DPI) Vietnamese visual diagrams...")
+    print("[*] Generating 10 high-resolution (300 DPI) academic diagrams...")
     figs = generate_all_handbook_diagrams(tmp_fig_dir)
     print(f"[OK] Generated {len(figs)} visual figures: {list(figs.keys())}")
 
@@ -108,9 +108,8 @@ def build_document_v2():
 
         add_styled_paragraph(
             doc,
-            "Tài liệu học tập hệ thống từ gốc rễ kiến thức nền tảng trước mỗi quy trình, sơ đồ minh họa trực quan 300 DPI, "
-            "công thức toán học gốc Word OMML, hộp giải nghĩa thuật ngữ tức thời ngay dưới từng mục, thực nghiệm đối chứng "
-            "hoán đổi hai chiều trên kho đối xứng 1:1 Voice_Final (103.189 tệp) và trọn bộ 27 câu hỏi phản biện bảo vệ trước Hội đồng.",
+            "Tài liệu học tập ngắn gọn, chuẩn hóa hệ thống đo lường công bằng 4 giao thức (P1–P4) theo chuẩn AASIST, wav2vec 2.0, "
+            "Hidden Technical Debt và SHAP; kèm 10 biểu đồ học thuật 300 DPI, công thức Word OMML và 27 câu hỏi phản biện bảo vệ.",
             font_size=10.5,
             italic=True,
             color_rgb=(80, 80, 80),
@@ -130,20 +129,20 @@ def build_document_v2():
             ("Giảng viên hướng dẫn:", "TS. Nguyễn Quang Trung"),
             (
                 "Phiên bản sổ tay:",
-                "Phiên bản 2.0 (V2.0) — Đồng bộ 100% mô hình v0.9.4 xuyên suốt Toàn cục + Chương 1 đến Chương 13 (27 Câu Phản Biện)",
+                "Phiên bản 2.1 (V2.1) — Tinh gọn, chuẩn hóa Benchmark học thuật 4 giao thức P1–P4 xuyên suốt Chương 1 đến Chương 13 (27 Câu Phản Biện)",
             ),
             (
                 "Phiên bản hệ thống:",
                 (
-                    "VieTrueVoice v0.9.4 (`out/v0.9.4/best_model.pt`, Symmetric 6.445 OmniVoice CFM, Head-Calibration `head_blend_a0.75`, "
-                    "`Consensus Asymmetric Veto`, `Platt Scaling T=16.0`, Docker cục bộ 0 VNĐ chuẩn AWS Gói A, 392/392 CI Tests 100% Green)"
+                    "VieTrueVoice v0.9.4 (out/v0.9.4/best_model.pt, Seen đối xứng 6.445 OmniVoice CFM + F5-TTS, head_blend_a0.75, "
+                    "Consensus Asymmetric Veto, Platt Scaling T=6,0 (k=0,1667), Docker cục bộ 0 VNĐ, 396/396 CI Tests 100% Green)"
                 ),
             ),
             (
-                "Kết quả kiểm định chốt:",
+                "Kết quả benchmark chuẩn:",
                 (
-                    "Test In-domain (15.980 mẫu / 5 Codecs): EER = 5,63% (Chặn 95,01%) | Unseen VieNeu-TTS (955 mẫu): EER = 12,05% (H2 PASS) | "
-                    "5 SPK Độc Lập (1.545 tệp): Bonafide 94,76%, F5 100%, OmniVoice 83,47%, VieNeu 92,53% | Độ trễ: 0,705s–1,101s"
+                    "P1 CH1: giảm 40,46% (AMR-NB) & 47,55% (G.711) | P2 Test Ngang hàng (15 SPK / 13.735 Bona): Seen EER 5,61% [2,98–8,62%], "
+                    "Unseen VieNeu EER 11,82% [7,11–17,14%] (H2 PASS) | P3 Dev OOD: 12,00% | P4 5-SPK Độc lập (1.545 tệp): Bona 94,76%, VieNeu EER 6,90% | NFR1: 0,705s–1,101s"
                 ),
             ),
         ]
@@ -179,14 +178,11 @@ def build_document_v2():
 
         add_callout_box(
             doc,
-            "Sổ tay Phiên bản 2.0 đã được **đồng bộ toàn diện 100% với mô hình phát hành `VieTrueVoice v0.9.4`** xuyên suốt từ Phần Mở đầu "
-            "tới hết Chương 13 (không còn lẫn số liệu hay câu lệnh của các phiên bản cũ). Để giúp sinh viên học chắc từ gốc và phản biện "
-            "thuyết phục trước Hội đồng, tài liệu bổ sung đồng loạt 4 trang bị sư phạm:\n"
-            "• **Hộp Kiến thức Nền tảng (🧭)** đặt ngay trước mỗi quy trình kỹ thuật giải thích *vì sao cần bước đó* bằng ví dụ đời thực.\n"
-            "• **Công thức Toán học gốc Word OMML (📐)** sắc nét 100% (không còn mã LaTeX thô) kèm giải nghĩa từng biến số.\n"
-            "• **Sơ đồ Trực quan 300 DPI** minh họa EER/DET, luồng dữ liệu đối xứng, Repeat Padding vs Zero-Padding, SSL-AASIST, Consensus Veto, Platt Scaling, Benchmark và kiến trúc Docker/C4.\n"
-            "• **Từ điển Từ viết tắt & Thuật ngữ (📖)** đặt ngay bên dưới mỗi phần tương ứng kèm **27 câu hỏi phản biện chuẩn 3 bước**.",
-            title="CẤU TRÚC HỌC TẬP & NÂNG CẤP TOÀN DIỆN CHUẨN v0.9.4 CỦA SỔ TAY V2.0",
+            "Sổ tay Phiên bản 2.1 đồng bộ 100% với **`VieTrueVoice v0.9.4`** theo văn phong **ngắn gọn, trực diện, không ví dụ dài dòng** và chuẩn đo lường công bằng:\n"
+            "• **4 giao thức tách bạch (`P1`–`P4`):** Không trộn tập dữ liệu, báo cáo đủ `EER [95% CI]`, `minDCF`, `ROC-AUC` và vận hành cố định `APCER/BPCER@θ=0,0`.\n"
+            "• **Công thức Word OMML (📐) & 10 biểu đồ 300 DPI:** Bao gồm biểu đồ CH1 Ablation (kèm 95% CI) và CH2 Ngang hàng 3 động cơ × 5 codecs + đường cong DET thực đo.\n"
+            "• **27 câu phản biện chuẩn 3 bước:** Đồng bộ tuyệt đối với tệp nguồn `benchmarks/v094_fair_benchmark_protocol.json` và `docs/LOGIC_models.md`.",
+            title="CẤU TRÚC TINH GỌN & CHUẨN BENCHMARK HỌC THUẬT CỦA SỔ TAY V2.1",
         )
 
         print("[*] Adding Global Foundations...")

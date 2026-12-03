@@ -128,11 +128,11 @@ def test_api_does_not_return_fake_100_percent_confidence(tmp_path):
     assert res.status_code == 200
     data = res.json()
 
-    # Calibrated confidence via Temperature-scaled Platt Scaling (T=16.0, k_eff=0.0625)
+    # Calibrated confidence via Temperature-scaled Platt Scaling (T=6.0, k_eff=0.1667)
     # Must NOT return fake uncalibrated 1.0 (100%) confidence
     assert data["confidence"] is not None
     assert data["confidence"] != 1.0
-    assert data["confidence"] == pytest.approx(0.6779, abs=1e-3)
+    assert data["confidence"] == pytest.approx(0.8791, abs=1e-3)
     assert data["confidence_calibrated"] is True
     assert data["raw_score"] == pytest.approx(-11.9034, abs=1e-4)
 
@@ -147,12 +147,12 @@ def test_classify_score_uncalibrated_returns_none_confidence():
 
 
 def test_classify_score_displays_calibrated_platt_scaling():
-    """Default Platt calibrator (T=16.0) maps score=3.5409 to ~0.5551 without saturation."""
+    """Default Platt calibrator (T=6.0) maps score=3.5409 to ~0.6434 without saturation."""
     decision = classify_score(3.5409, threshold=0.0)
     assert decision.prediction == "BONA_FIDE"
     assert decision.label == 1
     assert decision.confidence_calibrated is True
-    assert decision.confidence == pytest.approx(0.5551, abs=1e-3)
+    assert decision.confidence == pytest.approx(0.6434, abs=1e-3)
     assert decision.is_borderline is True
     assert decision.risk_level == "BORDERLINE"
 
@@ -210,7 +210,7 @@ async def test_bot_handle_voice_displays_calibrated_platt_scaling():
     update.message.reply_text.assert_called_once()
     reply = update.message.reply_text.call_args[0][0]
     assert "GIỌNG NÓI THẬT" in reply
-    assert "55.5%" in reply
+    assert "64.3%" in reply
     assert "Platt Scaling" in reply
 
 

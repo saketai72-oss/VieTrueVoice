@@ -337,7 +337,7 @@ def extract_forensic_analysis(
     spans = _compute_window_spans(n_samples, sr_int, len(scores_list))
     windows = []
     for idx, (s_val, (start_sec, end_sec)) in enumerate(zip(scores_list, spans)):
-        z_risk = float(np.clip(0.3569 * (s_val - float(threshold)), -60.0, 60.0))
+        z_risk = float(np.clip(PLATT_SCALE_K * (s_val - float(threshold)), -60.0, 60.0))
         risk_weight = round(1.0 / (1.0 + math.exp(z_risk)), 4)
         windows.append(
             {

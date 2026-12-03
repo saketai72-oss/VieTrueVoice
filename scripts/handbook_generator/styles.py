@@ -103,7 +103,7 @@ def add_rich_runs(
     default_italic: bool = False,
     color_rgb: tuple[int, int, int] = (25, 25, 25),
 ) -> None:
-    """Render inline **bold** and `code` spans cleanly without raw markdown markers."""
+    """Render inline **bold**, *italic*, and `code` spans cleanly without raw markdown markers."""
     bold_parts = text.split("**")
     for b_idx, b_seg in enumerate(bold_parts):
         if not b_seg:
@@ -114,19 +114,28 @@ def add_rich_runs(
             if not c_seg:
                 continue
             is_code = c_idx % 2 == 1
-            run = paragraph.add_run(c_seg)
             if is_code:
+                run = paragraph.add_run(c_seg)
                 run.font.name = "Consolas"
                 run.font.size = Pt(max(font_size - 1.0, 8.5))
                 run.bold = is_bold
                 run.italic = False
                 run.font.color.rgb = RGBColor(15, 76, 129)
             else:
-                run.font.name = "Times New Roman"
-                run.font.size = Pt(font_size)
-                run.bold = is_bold
-                run.italic = default_italic
-                run.font.color.rgb = RGBColor(*color_rgb)
+                italic_parts = c_seg.split("*")
+                if len(italic_parts) % 2 == 0:
+                    # Unmatched asterisk (e.g. multiplication sign): keep literal
+                    italic_parts = [c_seg]
+                for i_idx, i_seg in enumerate(italic_parts):
+                    if not i_seg:
+                        continue
+                    is_italic = (i_idx % 2 == 1) or default_italic
+                    run = paragraph.add_run(i_seg)
+                    run.font.name = "Times New Roman"
+                    run.font.size = Pt(font_size)
+                    run.bold = is_bold
+                    run.italic = is_italic
+                    run.font.color.rgb = RGBColor(*color_rgb)
 
 
 def add_styled_paragraph(
@@ -211,49 +220,45 @@ def add_foundation_primer(
     doc,
     process_name: str,
     why_needed: str,
-    real_analogy: str,
-    core_points: list[str],
+    real_analogy: str = "",
+    core_points: list[str] | None = None,
 ) -> None:
-    """
-    Pedagogical primer box placed BEFORE entering any technical pipeline/process.
-    Explains in plain Vietnamese what foundational knowledge to know first.
-    """
+    """Compact technical summary card placed before a pipeline section (no verbose analogies)."""
     cell = _create_card_cell(
         doc,
         bg_color="FFFBEB",
         left_color="D97706",
-        left_sz="24",
+        left_sz="20",
         box_color="FDE68A",
         box_sz="4",
+        top_pad=80,
+        bottom_pad=80,
+        left_pad=130,
+        right_pad=130,
     )
 
     p0 = cell.paragraphs[0]
     p0.paragraph_format.space_before = Pt(0)
-    p0.paragraph_format.space_after = Pt(4)
-    rt = p0.add_run(f"🧭 CẦN NẮM KIẾN THỨC NỀN TẢNG GÌ TRƯỚC QUY TRÌNH: {process_name.upper()}?")
+    p0.paragraph_format.space_after = Pt(3)
+    rt = p0.add_run(f"🧭 TÓM TẮT KỸ THUẬT: {process_name.upper()}")
     rt.font.name = "Times New Roman"
-    rt.font.size = Pt(10.0)
+    rt.font.size = Pt(9.8)
     rt.bold = True
     rt.font.color.rgb = RGBColor(180, 83, 9)
 
-    for prefix_text in (
-        f"• **Vì sao cần bước này?** {why_needed}",
-        f"• **Ví dụ đời thực dễ hình dung:** {real_analogy}",
-        "• **Kiến thức nền tảng cần bổ sung trước khi đọc tiếp:**",
-    ):
-        p_sec = cell.add_paragraph()
-        p_sec.paragraph_format.space_after = Pt(2.5)
-        p_sec.paragraph_format.line_spacing = 1.15
-        add_rich_runs(p_sec, prefix_text, font_size=9.5, color_rgb=(35, 35, 35))
+    p_why = cell.add_paragraph()
+    p_why.paragraph_format.space_after = Pt(2)
+    p_why.paragraph_format.line_spacing = 1.14
+    add_rich_runs(p_why, f"• **Mục tiêu:** {why_needed}", font_size=9.4, color_rgb=(35, 35, 35))
 
-    for idx, pt_text in enumerate(core_points, 1):
+    for idx, pt_text in enumerate(core_points or [], 1):
         p_item = cell.add_paragraph()
-        p_item.paragraph_format.left_indent = Inches(0.2)
-        p_item.paragraph_format.space_after = Pt(2)
-        p_item.paragraph_format.line_spacing = 1.15
-        add_rich_runs(p_item, f"{idx}. {pt_text}", font_size=9.5, color_rgb=(45, 45, 45))
+        p_item.paragraph_format.left_indent = Inches(0.18)
+        p_item.paragraph_format.space_after = Pt(1.5)
+        p_item.paragraph_format.line_spacing = 1.14
+        add_rich_runs(p_item, f"{idx}. {pt_text}", font_size=9.3, color_rgb=(45, 45, 45))
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(3)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
 
 def add_term_glossary(doc, terms: list[tuple[str, str, str]]) -> None:

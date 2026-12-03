@@ -15,8 +15,18 @@ from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandl
 from telegram.request import HTTPXRequest
 
 from src.app.decision import classify_score, platt_calibrator
-from src.app.server import DEFAULT_CHECKPOINT, TARGET_SAMPLE_COUNT, _default_model_loader, _load_audio_in_memory
+from src.app.server import (
+    DEFAULT_CHECKPOINT,
+    TARGET_SAMPLE_COUNT,
+    _append_latency_log,
+    _default_model_loader,
+    _load_audio_in_memory,
+)
 from src.preprocessing.pooling import extract_window_batch, pool_scores
+
+# RFC 3389 micro comfort dither (-58 dBFS) applied ONLY to live Telegram voice notes
+# (message.voice) to counteract smartphone OS noise-gating/ANS without blurring TTS artifacts.
+VOICE_NOTE_DITHER_STD: float = 0.0012
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -38,11 +48,13 @@ async def handle_voice_message(
     device: str = "cpu",
     threshold: float = 0.0,
     calibrator: Any = platt_calibrator,
+    latency_log_path: Path | str | None = None,
 ) -> None:
     if not update.message:
         return
 
     message = update.message
+    is_voice_note = message.voice is not None
     voice_target = message.voice or message.audio
     if not voice_target:
         await message.reply_text("⚠️ Vui lòng gửi một tin nhắn thoại hoặc tệp âm thanh hợp lệ.")
@@ -84,16 +96,20 @@ async def handle_voice_message(
             await message.reply_text("❌ Không thể tải nội dung âm thanh.")
             return
 
-        audio_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+        full_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+        audio_hash = full_sha256[:16]
         t_infer = time.perf_counter()
         audio_data = _load_audio_in_memory(raw_bytes)
         # Multi-window extraction (STUBBORN_FACT: repeat padding <64k, single batched forward pass)
+        # Apply micro comfort dither ONLY on live Telegram voice notes (message.voice) to compensate
+        # for forced smartphone OS noise gating/ANS; keep raw waveform for uploaded audio files.
         windows_batch = extract_window_batch(
             audio_data,
             win=TARGET_SAMPLE_COUNT,
             hop=16000,
             max_windows=5,
-            apply_dither=False,
+            apply_dither=is_voice_note,
+            dither_std=VOICE_NOTE_DITHER_STD,
             dense_slicing=True,
         ).to(device)
         n_windows = int(windows_batch.shape[0])
@@ -116,6 +132,35 @@ async def handle_voice_message(
             calibrator=calibrator,
             window_scores=scores_np,
         )
+
+        # Anonymous SHA-256 logging (STUBBORN_FACT: no PII, no audio stored)
+        win_scores_list = [round(float(s), 4) for s in scores_np.reshape(-1)]
+        src_kind = "telegram_voice" if is_voice_note else "telegram_audio"
+        print(
+            f"[BOT] {src_kind} sha256={audio_hash} label={decision.prediction} "
+            f"score={raw_score:+.4f} conf={(decision.confidence or 0.0)*100:.1f}% "
+            f"wins={win_scores_list} dur={len(audio_data)/16000:.2f}s infer={latency_infer:.2f}s",
+            flush=True,
+        )
+        if latency_log_path is not None:
+            from datetime import datetime, timezone
+            import uuid
+            _append_latency_log(
+                Path(latency_log_path),
+                {
+                    "request_id": f"tg_{uuid.uuid4().hex[:12]}",
+                    "source": src_kind,
+                    "audio_sha256": full_sha256,
+                    "predicted_label": decision.prediction,
+                    "raw_score": round(raw_score, 4),
+                    "window_scores": win_scores_list,
+                    "threshold": round(float(threshold), 4),
+                    "confidence_score": round(float(decision.confidence), 4) if decision.confidence is not None else None,
+                    "latency_sec": round(latency_infer, 4),
+                    "n_windows": n_windows,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
 
         if decision.confidence_calibrated and decision.confidence is not None:
             conf_str = f"`{decision.confidence * 100:.1f}%` (Đã hiệu chuẩn Platt Scaling)"
@@ -157,6 +202,7 @@ def build_bot_app(
     device: str = "cpu",
     threshold: float = 0.0,
     calibrator: Any = platt_calibrator,
+    latency_log_path: Path | str | None = Path("benchmarks/latency_log.json"),
 ) -> Application:
     request_cfg = HTTPXRequest(
         connection_pool_size=16,
@@ -177,6 +223,7 @@ def build_bot_app(
             device=device,
             threshold=threshold,
             calibrator=calibrator,
+            latency_log_path=latency_log_path,
         )
 
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, _on_voice))
@@ -224,7 +271,7 @@ def main() -> None:
     print(f"📦 Checkpoint: {args.checkpoint}")
     print(f"⚙️ Thiết bị:   {args.device}")
     print(f"🎯 Ngưỡng:     {args.threshold:+.4f}")
-    print(f"🌊 Pooling:    Multi-window Max-Pool (win=64k, hop=16k, max=5)")
+    print(f"🌊 Pooling:    Consensus Asymmetric Veto (win=64k, hop=16k, max=5)")
     print("🤖 Đang tải mô hình...")
 
     loaded_model = _default_model_loader(args.checkpoint, args.device)

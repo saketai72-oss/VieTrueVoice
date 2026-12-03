@@ -190,7 +190,7 @@ python scripts/demo_predict.py --web
   1. *Mel-Spectrogram Heatmap (48 Mels, 0–8 kHz)* kèm đường ranh giới `3.4 kHz AMR-NB` và `4.0 kHz Vocoder`.
   2. *Waveform Oscilloscope* đồng bộ theo nhãn kết luận.
   3. *Multi-Window Consensus Asymmetric Veto Chart* (`W1..W5` kèm đường ngưỡng $\theta=0.0$, `+6.0` rescue, `-12.0` veto và diễn giải nhánh pooling).
-  4. *Platt Calibration Curve (`T=16.0`)* & biểu đồ năng lượng 3 dải tần (`<300Hz`, `300–3400Hz`, `3400–8000Hz`).
+  4. *Platt Calibration Curve (`T=6.0`)* & biểu đồ năng lượng 3 dải tần (`<300Hz`, `300–3400Hz`, `3400–8000Hz`).
 
 #### 🧪 Tab 02 (`02 // CLONE & KIỂM CHỨNG OMNIVOICE CFM` — `POST /api/v1/clone-and-audit`)
 - **Đầu vào linh hoạt**: Tải tệp, thu âm trực tiếp qua Microphone trình duyệt, hoặc 1-click mẫu chuẩn `SPK_0004`, kèm hộp nhập văn bản mục tiêu tiếng Việt (`target_text`) và tùy chọn `custom_ref_text` (tự động nhận diện ASR Wav2Vec2 nếu để trống).

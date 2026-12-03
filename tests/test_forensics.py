@@ -84,8 +84,8 @@ def test_forensics_wideband_noise_schema_and_ranges():
 
     # Platt calibration curve metadata
     platt = res["platt_curve"]
-    assert platt["temperature"] == pytest.approx(16.0, abs=1e-4)
-    assert platt["scale_k"] == pytest.approx(0.0625, abs=1e-4)
+    assert platt["temperature"] == pytest.approx(6.0, abs=1e-4)
+    assert platt["scale_k"] == pytest.approx(1.0 / 6.0, abs=1e-4)
     assert platt["borderline_margin"] == pytest.approx(8.0, abs=1e-4)
     assert 0.1 <= platt["prob_bona_pct"] <= 99.9
     assert 0.1 <= platt["prob_spoof_pct"] <= 99.9

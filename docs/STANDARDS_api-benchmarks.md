@@ -28,7 +28,7 @@
 
 > **Quy ước Quyết định & Độ Tin Cậy (STUBBORN_FACT)**:
 > - Ngưỡng mặc định: $\theta = 0.0$ hoặc ngưỡng hiệu chuẩn theo ngân sách $\theta_{\text{cal}} = \text{percentile}(\text{scores}_{\text{bona}}, \text{budget} \times 100)$. `raw_score >= threshold` $\implies$ `BONA_FIDE` (nhãn 1), ngược lại $\implies$ `SPOOF` (nhãn 0).
-> - **Hiệu chuẩn Xác suất Platt Scaling (v0.4.7)**: Khi bộ hiệu chuẩn xác suất được áp dụng (`confidence_calibrated = true`), xác suất hậu nghiệm $P(\text{bonafide}|s) = \frac{1}{1 + \exp(-k \cdot s)}$ được tính toán từ điểm gộp thô với hệ số scale $k=0.3569$. Để tuân thủ khuyến nghị NIST Forensics và tránh việc khẳng định chắc chắn 100% sai lệch, độ tin cậy được kẹp an toàn trong khoảng $[0.1\%, 99.9\%]$ (ví dụ: điểm $s=-29.56$ cho posterior $99.997\%$ kẹp thành $99.9\%$ Spoof). Khi chưa có bộ hiệu chuẩn, trường `confidence` trả về `null` và `confidence_calibrated = false`.
+> - **Hiệu chuẩn Xác suất Platt / Temperature Scaling (v0.9.4)**: Khi bộ hiệu chuẩn xác suất được áp dụng (`confidence_calibrated = true`), xác suất hậu nghiệm $P(\text{bonafide}|s) = \frac{1}{1 + \exp(-k \cdot (s - \theta))}$ được tính toán từ điểm gộp thô với nhiệt độ hiệu chuẩn $T_{\text{calib}} = 6,0$ ($k_{\text{eff}} = \frac{1}{6,0} \approx 0,1667$, ước lượng bằng cực tiểu hóa Balanced-NLL trên tập Dev `dev_v8_f5_omni.csv`, $N=12.405$, $T^*=5,45$, cô lập 0% Test/5-SPK). Mọi độ tin cậy được kẹp an toàn trong khoảng $[0,1\%, 99,9\%]$ chuẩn NIST Forensics (kèm giảm trừ khi phương sai đa cửa sổ $\text{std} > 6,0$). Khi chưa có bộ hiệu chuẩn, trường `confidence` trả về `null` và `confidence_calibrated = false`.
 > - **Cơ chế Multi-window Max-pooling (v0.4.3)**: Đoạn âm thanh dài hơn 4.0s được trích xuất cửa sổ trượt (win=64.000, hop=16.000, tối đa 5 cửa sổ) và gộp thành một mini-batch `(N_windows, 64000)` để chạy trong 1 lượt forward pass duy nhất (`batch_window_forward`), sau đó gộp điểm bằng `pool_scores(mode='max')`. Trường `n_windows` minh bạch số lượng cửa sổ được gộp.
 > - Tuyệt đối không dùng `sigmoid(abs(raw_score))` để tạo xác suất giả mạo 100%.
 
@@ -42,8 +42,9 @@
 - **Thời gian phản hồi**: $\le 3$ giây cho đoạn thoại 5–10 giây.
 
 ### Bot Telegram Tiếp Nhận Tin Nhắn Thoại
-- Nhận tin nhắn thoại (`voice message`) hoặc file âm thanh chuyển tiếp từ người dùng.
-- Tải về luồng byte trên RAM, suy luận và phản hồi kết quả trực tiếp trong tin nhắn chat.
+- Nhận tin nhắn thoại ghi âm trực tiếp (`message.voice`) hoặc file âm thanh tải lên (`message.audio`) từ người dùng.
+- Tải về luồng byte trực tiếp trên RAM (`io.BytesIO`), giải mã 16kHz qua `load_audio` (không lưu đĩa) và tự động ghi log ẩn danh SHA-256 + `window_scores` vào `benchmarks/latency_log.json`.
+- **Kháng cổng khử nhiễu micro điện thoại (`VOICE_NOTE_DITHER_STD = 0.0012`, `-58 dBFS`)**: Áp dụng micro comfort dither chuẩn RFC 3389 **riêng cho `message.voice`** để khôi phục nền âm học bị iOS/Android ANS/Noise-Gate làm câm tuyệt đối (nâng nhận đúng giọng thật qua mic Telegram từ `46,7%` → `100%` trên `SPK_0001` và `83,3%` → `95,8%` trên 5 SPK mà vẫn giữ `100%` chặn F5/OmniVoice/VieNeu); giữ nguyên waveform thô (`apply_dither=False`) cho `message.audio` và API `/api/v1/predict`.
 
 ---
 
@@ -81,7 +82,7 @@ experiment_id,model_name,augmentation,test_condition,tts_generator,eer_percent,m
 
 ### Bộ AI Eval $\ge 30$ Tình Huống & Kiểm Thử TDD (W6 / CP6)
 - Xây dựng bộ đánh giá hệ thống AI gồm $\ge 30$ ca kiểm thử (trong đó bắt buộc có $\ge 10$ tình huống hệ thống từng nhận diện sai, báo cáo tỷ lệ đạt trước và sau khi sửa).
-- Duy trì bộ kiểm thử tự động TDD đạt **362/362 unit tests xanh** (`pytest tests/ -v`) trên máy cục bộ và GitHub Actions CI.
+- Duy trì bộ kiểm thử tự động TDD đạt **397/397 unit tests xanh** (`pytest tests/ -v`) trên máy cục bộ và GitHub Actions CI.
 
 ### Giao Thức Đánh Giá Nghiệm Thu 5 Tình Nguyện Viên Đối Chứng (795 Clips — v0.4.7)
 - Kịch bản thực thi: `scripts/eval_5spk_unseen_and_bonafide.py`.
