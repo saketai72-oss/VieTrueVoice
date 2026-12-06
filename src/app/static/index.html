@@ -210,9 +210,11 @@
           <button
             id="btn-hero-clone"
             type="button"
+            hidden
+            aria-hidden="true"
             data-cursor="CLONE"
             data-cursor-tone="danger"
-            class="vtv-btn-crimson px-5 sm:px-6 py-3 font-mono text-xs font-bold tracking-[0.14em] uppercase flex items-center gap-2"
+            class="hidden vtv-btn-crimson px-5 sm:px-6 py-3 font-mono text-xs font-bold tracking-[0.14em] uppercase items-center gap-2"
           >
             <span>CLONE OMNIVOICE</span>
           </button>
@@ -502,8 +504,8 @@
             </div>
           </article>
 
-          <!-- CARD 03: Live Zero-Shot OmniVoice CFM Clone & Comparative Audit -->
-          <article class="vtv-stack-card p-6 sm:p-8 lg:p-10">
+          <!-- CARD 03: Live Zero-Shot OmniVoice CFM Clone & Comparative Audit (Hidden in public WebGL view) -->
+          <article id="case-03-card" hidden aria-hidden="true" class="hidden vtv-stack-card p-6 sm:p-8 lg:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div class="lg:col-span-5 space-y-5">
                 <div class="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] uppercase">
@@ -593,11 +595,14 @@
           MỞ THẨM ĐỊNH
         </button>
         <button
+          id="btn-footer-clone"
           type="button"
+          hidden
+          aria-hidden="true"
           data-open-clone-preset
           data-cursor="CLONE"
           data-cursor-tone="danger"
-          class="vtv-btn-crimson px-4 py-2 font-bold"
+          class="hidden vtv-btn-crimson px-4 py-2 font-bold"
         >
           MỞ CLONE CFM
         </button>
@@ -644,8 +649,8 @@
             </button>
           </div>
 
-          <!-- 2-Tab Navigation Bar -->
-          <div role="tablist" class="grid grid-cols-2 border-t border-on-surface-variant/15">
+          <!-- Single Active Tab Bar (Predict Only; Clone Tab Hidden on WebGL UI) -->
+          <div role="tablist" class="grid grid-cols-1 border-t border-on-surface-variant/15">
             <button
               id="tab-btn-predict"
               type="button"
@@ -663,11 +668,13 @@
               id="tab-btn-clone"
               type="button"
               role="tab"
+              hidden
+              aria-hidden="true"
               aria-selected="false"
               aria-controls="tab-panel-clone"
               data-cursor="CLONE"
               data-cursor-tone="danger"
-              class="vtv-tab-btn py-3.5 px-3 sm:px-5 font-mono text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-left border-l border-on-surface-variant/15 flex items-center justify-between gap-2"
+              class="hidden vtv-tab-btn py-3.5 px-3 sm:px-5 font-mono text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-left border-l border-on-surface-variant/15 items-center justify-between gap-2"
             >
               <span>02 // CLONE &amp; KIỂM CHỨNG OMNIVOICE CFM</span>
               <span class="hidden md:inline text-[10px] opacity-70">POST /api/v1/clone-and-audit</span>
@@ -974,6 +981,8 @@
         <section
           id="tab-panel-clone"
           role="tabpanel"
+          hidden
+          aria-hidden="true"
           data-endpoint="/api/v1/clone-and-audit"
           class="hidden space-y-8"
         >

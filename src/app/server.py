@@ -3,6 +3,7 @@
 from __future__ import annotations
 import base64
 import hashlib
+import html
 import io
 import json
 import logging
@@ -14,10 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 import numpy as np
 import soundfile as sf
 import torch
@@ -26,16 +28,9 @@ from src.app.decision import classify_score, platt_calibrator
 from src.app.forensics import extract_forensic_analysis
 from src.preprocessing.pooling import extract_window_batch, pool_scores
 
-try:
-    from src.vitruevoice.live_cloner import (
-        DEFAULT_REF_PROMPT,
-        DEFAULT_TARGET_TEXT,
-        LiveVoiceStudioCloner,
-    )
-except Exception:
-    LiveVoiceStudioCloner = None
-    DEFAULT_TARGET_TEXT = "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."
-    DEFAULT_REF_PROMPT = "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."
+LiveVoiceStudioCloner: Any = None
+DEFAULT_TARGET_TEXT = "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."
+DEFAULT_REF_PROMPT = "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."
 
 SUPPORTED_EXTS = {".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".webm"}
 SUPPORTED_TYPES = {
@@ -49,6 +44,55 @@ TARGET_SAMPLE_RATE = 16000
 TARGET_SAMPLE_COUNT = 64000  # 4.0s at 16kHz
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_HTML_PATH = STATIC_DIR / "index.html"
+ERROR_HTML_PATH = STATIC_DIR / "404.html"
+
+_ERROR_COPY: dict[int, tuple[str, str, str]] = {
+    401: (
+        "UNAUTHORIZED // 401",
+        "Chưa xác thực phiên truy cập",
+        "Tài nguyên này yêu cầu xác thực hợp lệ trước khi xử lý tín hiệu âm thanh.",
+    ),
+    403: (
+        "ACCESS RESTRICTED // 403",
+        "Tính năng hoặc route đã bị khóa",
+        "Chức năng Clone Giọng Trực Tiếp đã được ẩn và khóa trong chế độ triển khai công khai (VTV_ENABLE_LIVE_CLONE=false).",
+    ),
+    404: (
+        "ROUTE NOT FOUND // 404",
+        "Không tìm thấy đường dẫn",
+        "Đường dẫn hoặc tài nguyên bạn yêu cầu không tồn tại trên hệ thống thẩm định VieTrueVoice.",
+    ),
+}
+
+
+def _resolve_enable_live_clone(explicit: bool | None) -> bool:
+    if explicit is not None:
+        return bool(explicit)
+    raw = os.environ.get("VTV_ENABLE_LIVE_CLONE", "false").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _wants_html(request: Request) -> bool:
+    return "text/html" in request.headers.get("accept", "").lower()
+
+
+def _render_error_html(status_code: int, path: str, detail: str = "") -> str:
+    label, title, default_desc = _ERROR_COPY.get(
+        status_code,
+        (f"HTTP ERROR // {status_code}", f"Lỗi truy cập ({status_code})", "Yêu cầu không thể thực hiện."),
+    )
+    desc = default_desc if not detail or detail in {"Not Found", "Method Not Allowed"} else detail
+    safe_path = html.escape(path or "/")
+    if ERROR_HTML_PATH.exists():
+        template = ERROR_HTML_PATH.read_text(encoding="utf-8")
+        return (
+            template.replace("{{STATUS_CODE}}", str(status_code))
+            .replace("{{STATUS_LABEL}}", html.escape(label))
+            .replace("{{ERROR_TITLE}}", html.escape(title))
+            .replace("{{ERROR_DESC}}", html.escape(desc))
+            .replace("{{REQUEST_PATH}}", safe_path)
+        )
+    return f"<!DOCTYPE html><html><body><h1>{status_code}</h1><p>{html.escape(desc)}</p></body></html>"
 
 _SAMPLE_CATALOG: tuple[dict[str, str], ...] = (
     {
@@ -227,8 +271,9 @@ def _default_model_loader(checkpoint_path: Path | str, device: str) -> Any:
     ckpt_p = Path(checkpoint_path)
     if not ckpt_p.exists():
         return None
-    from scripts.eval_ssl_aasist import load_model
-    model, _ = load_model(ckpt_p, device=device)
+    from src.models.ssl_aasist import load_sslaasist_checkpoint
+
+    model, _ = load_sslaasist_checkpoint(ckpt_p, device=device)
     return model
 
 
@@ -260,7 +305,14 @@ _GLOBAL_CLONER = None
 
 
 def _get_live_cloner() -> Any:
-    global _GLOBAL_CLONER
+    global _GLOBAL_CLONER, LiveVoiceStudioCloner
+    if LiveVoiceStudioCloner is None:
+        try:
+            from src.vitruevoice.live_cloner import LiveVoiceStudioCloner as _ClonerCls
+
+            LiveVoiceStudioCloner = _ClonerCls
+        except Exception:
+            LiveVoiceStudioCloner = None
     if _GLOBAL_CLONER is None and LiveVoiceStudioCloner is not None:
         c_dev = "cuda" if torch.cuda.is_available() else "cpu"
         try:
@@ -279,9 +331,11 @@ def create_app(
     threshold: float = 0.0,
     latency_log_path: Path | str = Path("benchmarks/latency_log.json"),
     model_loader: Callable[[Path | str, str], Any] | None = None,
+    enable_live_clone: bool | None = None,
 ) -> FastAPI:
     ckpt_path = Path(checkpoint_path)
     log_path = Path(latency_log_path)
+    clone_enabled = _resolve_enable_live_clone(enable_live_clone)
     loader = model_loader or _default_model_loader
     model = loader(ckpt_path, device)
     if model is not None and hasattr(model, "score"):
@@ -302,6 +356,8 @@ def create_app(
         version=APP_VERSION,
         description="Phát hiện giọng nói giả mạo tiếng Việt qua kênh thoại nén.",
     )
+    app.state.model = model
+    app.state.live_clone_enabled = clone_enabled
 
     app.add_middleware(
         CORSMiddleware,
@@ -310,6 +366,15 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+        if exc.status_code in (401, 403, 404) and _wants_html(request):
+            return HTMLResponse(
+                content=_render_error_html(exc.status_code, request.url.path, str(exc.detail or "")),
+                status_code=exc.status_code,
+            )
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
     STATIC_DIR.mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -338,6 +403,7 @@ def create_app(
             "model": str(ckpt_path),
             "device": device,
             "threshold": threshold,
+            "live_clone_enabled": clone_enabled,
         }
 
     @app.get("/api/v1/samples")
@@ -423,6 +489,16 @@ def create_app(
 
         return result
 
+    @app.get("/api/v1/clone-and-audit", include_in_schema=False)
+    @app.get("/clone-and-audit", include_in_schema=False)
+    def clone_and_audit_get() -> None:
+        if not clone_enabled:
+            raise HTTPException(
+                status_code=403,
+                detail="Chức năng Clone Giọng Trực Tiếp đã được ẩn và khóa trên phiên bản triển khai công khai.",
+            )
+        raise HTTPException(status_code=404, detail="Endpoint chỉ hỗ trợ phương thức POST")
+
     @app.post("/api/v1/clone-and-audit")
     @app.post("/clone-and-audit")
     async def clone_and_audit(
@@ -430,6 +506,11 @@ def create_app(
         target_text: str = Form(DEFAULT_TARGET_TEXT),
         custom_ref_text: str = Form(""),
     ) -> dict[str, Any]:
+        if not clone_enabled:
+            raise HTTPException(
+                status_code=403,
+                detail="Live voice cloning is disabled (VTV_ENABLE_LIVE_CLONE=false).",
+            )
         if not _is_supported(file.filename, file.content_type):
             raise HTTPException(status_code=415, detail="Unsupported audio format")
 

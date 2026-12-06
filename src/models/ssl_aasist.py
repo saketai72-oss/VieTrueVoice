@@ -3,12 +3,15 @@
 Quy ước: logits = [z_spoof, z_bonafide]; score = z_bonafide - z_spoof.
 """
 from __future__ import annotations
+import gc
+from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import Wav2Vec2Model
+from transformers import Wav2Vec2Config, Wav2Vec2Model
 
 DEFAULT_SSL = "nguyenvulebinh/wav2vec2-base-vietnamese-250h"
+_BUNDLED_VN_CONFIG = Path(__file__).resolve().parent / "wav2vec2_vn_config.json"
 
 
 class SSLFrontEnd(nn.Module):
@@ -174,3 +177,44 @@ class SSLAASIST(nn.Module):
         enc_ids = {id(p) for p in enc}
         rest = [p for p in self.parameters() if id(p) not in enc_ids]
         return [{"params": rest, "lr": lr_backend}, {"params": enc, "lr": lr_ssl}]
+
+
+def _resolve_offline_ssl_config(kw: dict) -> Wav2Vec2Config | None:
+    """Resolve Wav2Vec2Config offline without downloading weights from HuggingFace Hub."""
+    raw_cfg = kw.pop("ssl_config", None)
+    if isinstance(raw_cfg, Wav2Vec2Config):
+        kw.pop("ssl_name", None)
+        return raw_cfg
+    if isinstance(raw_cfg, dict):
+        kw.pop("ssl_name", None)
+        return Wav2Vec2Config(**raw_cfg)
+    ssl_name = kw.get("ssl_name", DEFAULT_SSL)
+    if ssl_name == DEFAULT_SSL and _BUNDLED_VN_CONFIG.is_file():
+        kw.pop("ssl_name", None)
+        return Wav2Vec2Config.from_json_file(str(_BUNDLED_VN_CONFIG))
+    return None
+
+
+def load_sslaasist_checkpoint(ckpt_path: str | Path, device: str | torch.device = "cpu", **model_kwargs):
+    """Load an SSLAASIST checkpoint with zero-copy meta instantiation and stripped metadata."""
+    ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    kw = {**ck.get("model_kwargs", {}), **model_kwargs}
+    ssl_cfg = _resolve_offline_ssl_config(kw)
+    state_dict = ck["model"]
+
+    if ssl_cfg is not None:
+        try:
+            with torch.device("meta"):
+                model = SSLAASIST(ssl_config=ssl_cfg, **kw)
+            model.load_state_dict(state_dict, strict=True, assign=True)
+        except Exception:
+            model = SSLAASIST(ssl_config=ssl_cfg, **kw)
+            model.load_state_dict(state_dict, strict=True)
+    else:
+        model = SSLAASIST(**kw)
+        model.load_state_dict(state_dict, strict=True)
+
+    meta = {k: v for k, v in ck.items() if k != "model"}
+    del ck, state_dict
+    gc.collect()
+    return model.to(device).eval(), meta

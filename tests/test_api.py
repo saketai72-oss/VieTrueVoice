@@ -206,36 +206,76 @@ def test_predict_alias_route(client):
     assert payload["raw_score"] == 1.0
 
 
-def test_clone_and_audit_endpoint(client, tmp_path):
-    audio_bytes = make_wav_bytes(duration_sec=1.0)
-    response = client.post(
-        "/api/v1/clone-and-audit",
-        files={"file": ("mic_record.wav", audio_bytes, "audio/wav")},
-        data={"target_text": "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."},
+def test_clone_and_audit_endpoint(tmp_path):
+    app = create_app(
+        checkpoint_path=tmp_path / "stub-checkpoint.pt",
+        device="cpu",
+        latency_log_path=tmp_path / "latency_log.json",
+        model_loader=lambda checkpoint_path, device: StubModel(),
+        enable_live_clone=True,
     )
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["status"] == "success"
-    assert "bonafide" in payload
-    assert "clone" in payload
-    assert payload["bonafide"]["prediction"] == "BONA_FIDE"
-    assert isinstance(payload["bonafide"]["forensics"], dict)
-    assert payload["clone"]["audio_base64"].startswith("data:audio/wav;base64,")
-    assert payload["clone"]["prediction"] in ("BONA_FIDE", "SPOOF")
-    assert isinstance(payload["clone"]["forensics"], dict)
-    assert "delta_margin" in payload
-    assert payload["delta_margin"] == pytest.approx(
-        payload["bonafide"]["raw_score"] - payload["clone"]["raw_score"],
-        abs=1e-3,
-    )
+    with TestClient(app) as client:
+        audio_bytes = make_wav_bytes(duration_sec=1.0)
+        response = client.post(
+            "/api/v1/clone-and-audit",
+            files={"file": ("mic_record.wav", audio_bytes, "audio/wav")},
+            data={"target_text": "Xin chào quý khách, cuộc gọi này được ghi âm để đảm bảo chất lượng dịch vụ."},
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["status"] == "success"
+        assert "bonafide" in payload
+        assert "clone" in payload
+        assert payload["bonafide"]["prediction"] == "BONA_FIDE"
+        assert isinstance(payload["bonafide"]["forensics"], dict)
+        assert payload["clone"]["audio_base64"].startswith("data:audio/wav;base64,")
+        assert payload["clone"]["prediction"] in ("BONA_FIDE", "SPOOF")
+        assert isinstance(payload["clone"]["forensics"], dict)
+        assert "delta_margin" in payload
+        assert payload["delta_margin"] == pytest.approx(
+            payload["bonafide"]["raw_score"] - payload["clone"]["raw_score"],
+            abs=1e-3,
+        )
 
-    # Verify alias route
-    response_alias = client.post(
-        "/clone-and-audit",
-        files={"file": ("mic_alias.wav", audio_bytes, "audio/wav")},
+        # Verify alias route
+        response_alias = client.post(
+            "/clone-and-audit",
+            files={"file": ("mic_alias.wav", audio_bytes, "audio/wav")},
+        )
+        assert response_alias.status_code == 200
+        assert response_alias.json()["status"] == "success"
+
+
+def test_live_clone_locked_by_default_and_webgl_error_pages(client):
+    """Default deploy mode locks live cloning (403) and renders WebGL 404/403 HTML for browser routes."""
+    health = client.get("/health").json()
+    assert health["live_clone_enabled"] is False
+
+    audio_bytes = make_wav_bytes(duration_sec=1.0)
+    resp_api = client.post(
+        "/api/v1/clone-and-audit",
+        files={"file": ("mic.wav", audio_bytes, "audio/wav")},
+        headers={"Accept": "application/json"},
     )
-    assert response_alias.status_code == 200
-    assert response_alias.json()["status"] == "success"
+    assert resp_api.status_code == 403
+    assert "detail" in resp_api.json()
+
+    resp_404_html = client.get("/route-khong-ton-tai", headers={"Accept": "text/html"})
+    assert resp_404_html.status_code == 404
+    assert "text/html" in resp_404_html.headers.get("content-type", "")
+    assert "webgl-orb.js" in resp_404_html.text
+    assert "404" in resp_404_html.text
+    assert "/route-khong-ton-tai" in resp_404_html.text
+
+    resp_403_html = client.get("/api/v1/clone-and-audit", headers={"Accept": "text/html"})
+    assert resp_403_html.status_code == 403
+    assert "text/html" in resp_403_html.headers.get("content-type", "")
+    assert "403" in resp_403_html.text
+    assert "webgl-orb.js" in resp_403_html.text
+
+    resp_404_json = client.get("/api/v1/not-found", headers={"Accept": "application/json"})
+    assert resp_404_json.status_code == 404
+    assert "detail" in resp_404_json.json()
 
 
 def test_resolve_default_checkpoint_prefers_v094(tmp_path):

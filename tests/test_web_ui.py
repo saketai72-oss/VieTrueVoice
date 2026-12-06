@@ -9,6 +9,7 @@ STATIC_DIR = ROOT / "src" / "app" / "static"
 
 REQUIRED_STATIC_FILES = (
     "index.html",
+    "404.html",
     "favicon.ico",
     "css/app.css",
     "js/webgl-orb.js",
@@ -20,7 +21,6 @@ REQUIRED_STATIC_FILES = (
     "assets/apple-touch-icon.png",
     "assets/card_01_zalo_opus.png",
     "assets/card_02_amrnb_cutoff.png",
-    "assets/card_03_cfm_comparison.png",
 )
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -38,7 +38,6 @@ def test_required_web_ui_assets_exist_and_pngs_valid():
         "assets/apple-touch-icon.png",
         "assets/card_01_zalo_opus.png",
         "assets/card_02_amrnb_cutoff.png",
-        "assets/card_03_cfm_comparison.png",
     ):
         header = (STATIC_DIR / png_name).read_bytes()[:8]
         assert header == PNG_SIGNATURE, f"Invalid PNG header in {png_name}"
@@ -64,8 +63,8 @@ def test_gradio_and_legacy_playground_completely_removed():
     assert (ROOT / "run.bat").is_file(), "run.bat launcher for local CUDA execution must exist"
 
 
-def test_web_ui_wires_both_real_endpoints_and_has_zero_mocks():
-    """Web UI wires Feature 1 & Feature 2 real APIs with zero mock/external placeholder assets."""
+def test_web_ui_wires_predict_hides_live_clone_and_case3():
+    """Web UI wires /api/v1/predict, hides Live Cloning & CASE 03 on the main WebGL UI, and has zero mocks."""
     index_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
     combined_ui = f"{index_html}\n{app_js}"
@@ -75,13 +74,20 @@ def test_web_ui_wires_both_real_endpoints_and_has_zero_mocks():
     for script_name in ("webgl-orb.js", "audio-recorder.js", "charts.js", "app.js"):
         assert script_name in index_html, f"index.html must load {script_name}"
 
-    # Both Feature 1 (predict) and Feature 2 (clone-and-audit) must be wired
     assert "/api/v1/predict" in combined_ui
-    assert "/api/v1/clone-and-audit" in combined_ui
+
+    # Live cloning and CASE 03 must be hidden from WebGL main UI & overlay
+    import re
+    assert re.search(r'id="btn-hero-clone"[^>]*\bhidden\b', index_html), "Hero live clone CTA must be hidden"
+    assert re.search(r'id="case-03-card"[^>]*\bhidden\b', index_html), "CASE 03 card must be hidden on main page"
+    assert re.search(r'id="tab-btn-clone"[^>]*\bhidden\b', index_html), "Tab 02 live clone button must be hidden"
+    assert re.search(r'id="tab-panel-clone"[^>]*\bhidden\b', index_html), "Tab 02 live clone panel must be hidden"
+    assert re.search(r'id="btn-footer-clone"[^>]*\bhidden\b', index_html), "Footer live clone CTA must be hidden"
 
     # Zero mock functions or leftover Google placeholder image URLs across frontend sources
     frontend_files = [
         STATIC_DIR / "index.html",
+        STATIC_DIR / "404.html",
         STATIC_DIR / "css" / "app.css",
         STATIC_DIR / "js" / "webgl-orb.js",
         STATIC_DIR / "js" / "audio-recorder.js",
@@ -96,16 +102,23 @@ def test_web_ui_wires_both_real_endpoints_and_has_zero_mocks():
         )
 
 
-def test_forensic_overlay_scroll_alignment_and_progressive_clone():
-    """Overlay prevents Lenis wheel hijacking, drops clone download button, and uses 2-stage loading."""
-    index_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
-    app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
+def test_webgl_404_error_page_matches_brutalist_design():
+    """Custom 404/403 error page shares the Brutalist WebGL Obsidian Orb aesthetic and links home."""
+    err_html = (STATIC_DIR / "404.html").read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in err_html
+    assert "vtv-webgl-canvas" in err_html
+    assert "/static/js/webgl-orb.js" in err_html
+    assert "/static/css/app.css" in err_html
+    assert "#df0042" in err_html
+    assert 'href="/"' in err_html
+    assert "{{STATUS_CODE}}" in err_html
 
+
+def test_forensic_overlay_scroll_alignment():
+    """Overlay prevents Lenis wheel hijacking, drops clone download button, and uses custom branding."""
+    index_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     assert "data-lenis-prevent" in index_html
     assert "btn-download-clone" not in index_html
-    assert "clone-fake-loading" in index_html
-    assert "clone-fake-content" in index_html
-    assert "setCloneRightLoading" in app_js
     assert 'rel="icon" type="image/svg+xml" href="/static/assets/logo.svg"' in index_html
     assert 'href="/favicon.ico"' in index_html
 

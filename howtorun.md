@@ -176,7 +176,7 @@ python scripts/benchmark_latency.py --no-pooling
 Hệ thống cung cấp 4 phương thức demo linh hoạt:
 
 ### Cách 1: Giao diện Web Trực Quan (Brutalist Editorial & WebGL Forensics Web UI tại `/`)
-Giao diện Dark Obsidian Forensics phục vụ trực tiếp trên FastAPI tại cổng `8000` (thay thế hoàn toàn Gradio `src/app/ui.py` và `/playground` cũ — `/playground` hiện trả về `404`), tích hợp WebGL 3D Liquid Obsidian Orb (có nút bật/tắt 3D), 3 thẻ bối cảnh với ảnh phổ thực tế và 2 chế độ thẩm định thời gian thực:
+Giao diện Dark Obsidian Forensics phục vụ trực tiếp trên FastAPI tại cổng `8000` (thay thế hoàn toàn Gradio `src/app/ui.py` và `/playground` cũ — `/playground` hoặc route không tồn tại/bị khóa trả về trang lỗi WebGL `404.html` ở mã `401`/`403`/`404` cho trình duyệt), tích hợp WebGL 3D Liquid Obsidian Orb (có nút bật/tắt 3D). Ở chế độ triển khai công khai mặc định (`VTV_ENABLE_LIVE_CLONE=false`), hệ thống ẩn `CASE 03` và khóa toàn bộ tính năng/route Clone giọng trực tiếp (`403 Forbidden`), chỉ mở chế độ thẩm định thời gian thực:
 ```bash
 python scripts/demo_predict.py --web
 # hoặc: uvicorn src.app.server:app --port 8000
@@ -192,7 +192,8 @@ python scripts/demo_predict.py --web
   3. *Multi-Window Consensus Asymmetric Veto Chart* (`W1..W5` kèm đường ngưỡng $\theta=0.0$, `+6.0` rescue, `-12.0` veto và diễn giải nhánh pooling).
   4. *Platt Calibration Curve (`T=6.0`)* & biểu đồ năng lượng 3 dải tần (`<300Hz`, `300–3400Hz`, `3400–8000Hz`).
 
-#### 🧪 Tab 02 (`02 // CLONE & KIỂM CHỨNG OMNIVOICE CFM` — `POST /api/v1/clone-and-audit`)
+#### 🧪 Tab 02 (`02 // CLONE & KIỂM CHỨNG OMNIVOICE CFM` — Tùy chọn nội bộ, khóa mặc định `VTV_ENABLE_LIVE_CLONE=false`)
+> **Lưu ý triển khai công khai**: Trên bản WebGL công khai (`VTV_ENABLE_LIVE_CLONE=false`), Tab 02 và thẻ `CASE 03` được ẩn mặc định khỏi giao diện chính và `/api/v1/clone-and-audit` trả về `403`. Chỉ bật `VTV_ENABLE_LIVE_CLONE=true` trên máy phát triển có sẵn weights VoiceStudio CFM (~9.78 GB).
 - **Đầu vào linh hoạt**: Tải tệp, thu âm trực tiếp qua Microphone trình duyệt, hoặc 1-click mẫu chuẩn `SPK_0004`, kèm hộp nhập văn bản mục tiêu tiếng Việt (`target_text`) và tùy chọn `custom_ref_text` (tự động nhận diện ASR Wav2Vec2 nếu để trống).
 - **Ma trận đối soát 2 chiều (tải 2 pha)**: Ngay khi nhấn nút nhân bản, cột trái **Bản Gốc (Bona Fide)** được phân tích và hiển thị trước (~150–400 ms), trong khi cột phải hiển thị chuyển động loading trực tiếp cho đến khi **OmniVoice CFM Clone** hoàn tất; sau đó cập nhật banner **`Δ MARGIN GAP` (`delta_margin`)**, văn bản ASR đã dùng, trạng thái `LIVE OMNIVOICE CFM` / `CFM PRESET FALLBACK` cùng 2 cột đối xứng hoàn toàn (trình phát âm thanh + 3 biểu đồ sóng âm/phổ/cửa sổ).
 - **Tuân thủ Quyền riêng tư (Luật 91/2025/QH15)**: Âm thanh xử lý in-memory trên RAM, dọn dẹp file tạm ngay lập tức sau khi suy luận và chỉ lưu log mã băm SHA-256.
@@ -275,6 +276,26 @@ Sau khi khởi chạy:
    bash scripts/aws_deploy_ec2.sh
    ```
 4. Tham khảo bảng ước tính chi phí vận hành cho 100 / 1.000 / 10.000 users tại: `deploy/aws/pricing_calculator_w08.md`.
+
+### 6.4 Triển khai 24/7 chi phí 0đ trên Free VPS (Oracle Always Free / Azure Students / GCP)
+Chạy 1 container duy nhất (`scripts/run_vps.py` + `Dockerfile.deploy` + `requirements-deploy.txt` với PyTorch `whl/cpu`, dùng chung 1 model giữa FastAPI WebGL UI và Telegram Bot, tắt tải HF Hub nhờ `src/models/wav2vec2_vn_config.json`, khóa mặc định `VTV_ENABLE_LIVE_CLONE=false`):
+```bash
+# 1. Thiết lập biến môi trường tối thiểu (.env)
+cat <<'EOF' > .env
+TELEGRAM_BOT_TOKEN=<TOKEN_CUA_BAN>
+VTV_ENABLE_LIVE_CLONE=false
+VTV_THRESHOLD=0.0
+EOF
+
+# 2. Nếu VPS RAM <= 2 GB (ví dụ AWS/GCP micro), tạo trước 2 GB swap trên Ubuntu:
+# sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+
+# 3. Khởi chạy 24/7 (tự khởi động lại khi reboot)
+docker compose -f docker-compose.deploy.yml up -d --build
+
+# 4. (Tùy chọn) Mở HTTPS miễn phí không cần mua tên miền cho Web / Zalo Webhook bằng Cloudflare Tunnel:
+# cloudflared tunnel --url http://localhost:8000
+```
 
 ---
 

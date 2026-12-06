@@ -1,0 +1,16 @@
+# Minimal CPU Runtime Dependencies for 24/7 Free VPS Deployment (No CUDA, No TTS, No Dev Tools)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2.0
+torchaudio>=2.2.0
+numpy>=1.23.0
+scipy>=1.10.0
+soundfile>=0.12.0
+librosa>=0.10.0
+transformers>=4.30.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+python-multipart>=0.0.6
+python-telegram-bot>=20.0
+httpx>=0.24.0
+anyio>=3.7.0
+python-dotenv>=1.0.0

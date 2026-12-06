@@ -1,0 +1,28 @@
+services:
+  vietruevoice:
+    build:
+      context: .
+      dockerfile: Dockerfile.deploy
+    container_name: vietruevoice-vps
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ./out/v0.9.4:/app/out/v0.9.4:ro
+      - ./benchmarks:/app/benchmarks
+    environment:
+      - PORT=8000
+      - VTV_CHECKPOINT=/app/out/v0.9.4/best_model.pt
+      - VTV_DEVICE=cpu
+      - VTV_THRESHOLD=${VTV_THRESHOLD:-0.0}
+      - VTV_ENABLE_LIVE_CLONE=false
+      - MALLOC_ARENA_MAX=2
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - ZALO_APP_SECRET=${ZALO_APP_SECRET:-}
+      - ZALO_OA_ACCESS_TOKEN=${ZALO_OA_ACCESS_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

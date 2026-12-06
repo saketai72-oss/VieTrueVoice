@@ -36,10 +36,9 @@
 
 ## 2. Giao Diện Người Dùng & Bot Tiếp Nhận
 
-### Web Demo Gradio (Dành Cho Người Cao Tuổi – US4, NFR4)
-- **Tiêu chuẩn thiết kế**: Giao diện tối giản, hoàn tất kiểm tra trong $\le 3$ thao tác (Chọn file $\rightarrow$ Bấm kiểm tra $\rightarrow$ Xem kết quả to rõ).
-- **Phản hồi**: Hiển thị nhãn trực quan (`THẬT` - Xanh lá / `GIẢ MẠO` - Đỏ) kèm thang độ tin cậy và cảnh báo rủi ro lừa đảo dễ hiểu cho phụ huynh.
-- **Thời gian phản hồi**: $\le 3$ giây cho đoạn thoại 5–10 giây.
+### WebGL Forensics UI (`/` — Chế độ Public Lockdown Mặc định)
+- Phục vụ trực tiếp tại `/` trên FastAPI (`src/app/static/index.html`, `app.js`, `webgl-orb.js`, `charts.js`), đáp ứng kiểm tra trong $\le 3$ thao tác (Chọn file / Ghi âm Mic / Sample $\rightarrow$ Bấm thẩm định $\rightarrow$ Xem nhãn `BONA_FIDE` / `SPOOF` / `BORDERLINE`).
+- **Chế độ triển khai công khai (`VTV_ENABLE_LIVE_CLONE=false`, mặc định)**: Ẩn hoàn toàn nút/Tab 02 Clone giọng trực tiếp và thẻ `CASE 03` trên giao diện chính (`hidden aria-hidden="true"` + khóa `switchTab()` trong `app.js`); mọi yêu cầu `GET`/`POST` tới `/api/v1/clone-and-audit` hoặc `/clone-and-audit` trả `403`. Các route không tồn tại hoặc không có quyền truy cập (`401`, `403`, `404`) với header `Accept: text/html` tự động trả trang lỗi Brutalist WebGL `src/app/static/404.html` đồng bộ thiết kế Obsidian Sphere. (Chỉ mở khóa Tab 02 khi đặt `VTV_ENABLE_LIVE_CLONE=true` trên môi trường nội bộ có GPU/weights VoiceStudio).
 
 ### Bot Telegram Tiếp Nhận Tin Nhắn Thoại
 - Nhận tin nhắn thoại ghi âm trực tiếp (`message.voice`) hoặc file âm thanh tải lên (`message.audio`) từ người dùng.

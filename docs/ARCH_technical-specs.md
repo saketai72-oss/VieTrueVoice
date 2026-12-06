@@ -50,7 +50,8 @@ graph TD
 ### Hạ Tầng Đám Mây AWS & 2 Biện Pháp Bảo Mật (Course Package A)
 - **Kiến trúc triển khai**: Container Docker trên **Amazon EC2** (G4dn/T3), lưu image trên **Amazon ECR**, lưu log ẩn danh trên **Amazon S3**, giám sát qua **AWS CloudWatch**.
 - **Bộ tệp cấu hình triển khai hoàn chỉnh**:
-  - `Dockerfile` & `docker-compose.yml`: Container hóa chuẩn Python 3.12-slim, non-root `appuser`, FFmpeg in-memory audio decoding.
+  - `Dockerfile` & `docker-compose.yml`: Container hóa chuẩn Python 3.12-slim, non-root `appuser`, FFmpeg in-memory audio decoding (2 container cho môi trường Local/EC2).
+  - `Dockerfile.deploy`, `docker-compose.deploy.yml`, `requirements-deploy.txt` & `scripts/run_vps.py`: Gói triển khai **VPS Free 24/7** đơn tiến trình (CPU PyTorch `whl/cpu`, chia sẻ 1 model duy nhất giữa FastAPI Web UI và Telegram Bot, dùng `src/models/wav2vec2_vn_config.json` + `torch.device("meta")` + `assign=True` tránh tải `1.44 GB` từ HuggingFace Hub, khóa mặc định `VTV_ENABLE_LIVE_CLONE=false`, `MALLOC_ARENA_MAX=2`).
   - `scripts/aws_deploy_ec2.sh`: Script tự động cài đặt Docker, NVIDIA Container Toolkit, pull image từ Amazon ECR và khởi chạy.
   - `deploy/aws/s3_lifecycle_policy.json`: Cấu hình S3 Lifecycle tự động hủy vĩnh viễn tệp âm thanh tạm sau 1 ngày (Luật 91/2025/QH15).
   - `deploy/aws/iam_policy.json`: IAM Policy quyền tối thiểu (Least Privilege) cho EC2 Instance Role.

@@ -525,13 +525,13 @@
   }
 
   function switchTab(tabName) {
-    const target = tabName === 'clone' ? 'clone' : 'predict';
-    state.activeTab = target;
-
     const btnPredict = $('tab-btn-predict');
     const btnClone = $('tab-btn-clone');
     const panelPredict = $('tab-panel-predict');
     const panelClone = $('tab-panel-clone');
+    const cloneLocked = !btnClone || btnClone.hasAttribute('hidden');
+    const target = tabName === 'clone' && !cloneLocked ? 'clone' : 'predict';
+    state.activeTab = target;
 
     if (btnPredict) {
       btnPredict.classList.toggle('is-active', target === 'predict');
