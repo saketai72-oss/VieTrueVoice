@@ -136,9 +136,34 @@
     </section>
   </main>
 
+  <script src="/static/js/config.js" defer></script>
   <script src="/static/js/webgl-orb.js" defer></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
+      var apiBase = (typeof window.VTV_API_BASE === 'string' ? window.VTV_API_BASE : '').trim().replace(/\/+$/, '');
+      if (document.body && document.title.indexOf('\x7b\x7bSTATUS_CODE\x7d\x7d') !== -1) {
+        var replacements = [
+          ['\x7b\x7bSTATUS_CODE\x7d\x7d', '404'],
+          ['\x7b\x7bSTATUS_LABEL\x7d\x7d', 'ROUTE NOT FOUND // 404'],
+          ['\x7b\x7bERROR_TITLE\x7d\x7d', 'Không tìm thấy đường dẫn'],
+          ['\x7b\x7bERROR_DESC\x7d\x7d', 'Đường dẫn hoặc tài nguyên bạn yêu cầu không tồn tại trên hệ thống thẩm định VieTrueVoice.'],
+          ['\x7b\x7bREQUEST_PATH\x7d\x7d', window.location.pathname || '/']
+        ];
+        var nextTitle = document.title;
+        var htmlText = document.body.innerHTML;
+        for (var i = 0; i < replacements.length; i++) {
+          nextTitle = nextTitle.split(replacements[i][0]).join(replacements[i][1]);
+          htmlText = htmlText.split(replacements[i][0]).join(replacements[i][1]);
+        }
+        document.title = nextTitle;
+        document.body.innerHTML = htmlText;
+      }
+      var healthAnchor = document.querySelector('a[href="/health"]');
+      if (healthAnchor && apiBase) {
+        healthAnchor.setAttribute('href', apiBase + '/health');
+        healthAnchor.setAttribute('target', '_blank');
+        healthAnchor.setAttribute('rel', 'noopener');
+      }
       if (window.vieTrueVoice3D) {
         if (typeof window.vieTrueVoice3D.setStateColor === 'function') {
           window.vieTrueVoice3D.setStateColor('#df0042');

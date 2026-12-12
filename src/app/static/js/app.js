@@ -11,10 +11,20 @@
 (function () {
   'use strict';
 
-  const ENDPOINT_PREDICT = '/api/v1/predict';
-  const ENDPOINT_CLONE = '/api/v1/clone-and-audit';
-  const ENDPOINT_SAMPLES = '/api/v1/samples';
-  const ENDPOINT_HEALTH = '/health';
+  const API_BASE = (typeof window.VTV_API_BASE === 'string' ? window.VTV_API_BASE : '').trim().replace(/\/+$/, '');
+  const ENDPOINT_PREDICT = API_BASE + '/api/v1/predict';
+  const ENDPOINT_CLONE = API_BASE + '/api/v1/clone-and-audit';
+  const ENDPOINT_SAMPLES = API_BASE + '/api/v1/samples';
+  const ENDPOINT_HEALTH = API_BASE + '/health';
+
+  function resolveSampleUrl(url) {
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return url;
+    if (API_BASE && url.startsWith('/static/samples/')) {
+      return API_BASE + url;
+    }
+    return url;
+  }
 
   const COLORS = {
     bonafide: '#00e599',
@@ -25,9 +35,9 @@
 
   const DEFAULT_SAMPLES = [
     {
-      filename: 'sample_bonafide_spk0004.wav',
-      url: '/static/samples/sample_bonafide_spk0004.wav',
-      shortLabel: '01 // GIỌNG THẬT (SPK_0004)',
+      filename: 'sample_bonafide_vivos.wav',
+      url: '/static/samples/sample_bonafide_vivos.wav',
+      shortLabel: '01 // GIỌNG THẬT (VIVOS)',
       category: 'BONA_FIDE',
       codec: '16KHZ WAV',
     },
@@ -313,8 +323,8 @@
         tl.to({}, { duration: 0.18 });
       }
 
-      // Subtle depth compression for Sticky Stacking Cards
-      const cards = document.querySelectorAll('.vtv-stack-card');
+      // Subtle depth compression for Sticky Stacking Cards (visible cards only)
+      const cards = document.querySelectorAll('.vtv-stack-card:not([hidden])');
       cards.forEach(function (card, idx) {
         if (idx === cards.length - 1) return;
         const nextCard = cards[idx + 1];
@@ -455,7 +465,7 @@
       // Fallback gracefully if Web Audio graph is restricted
     }
 
-    state.previewAudio.src = url;
+    state.previewAudio.src = resolveSampleUrl(url);
     state.previewAudio.play().catch(function () {
       stopPreviewAudio();
     });
@@ -594,12 +604,13 @@
   }
 
   async function fetchSampleAsFile(url, fallbackName) {
-    const resp = await fetch(url);
+    const resolvedUrl = resolveSampleUrl(url);
+    const resp = await fetch(resolvedUrl);
     if (!resp.ok) {
-      throw new Error('Không tải được tệp mẫu (' + resp.status + '): ' + url);
+      throw new Error('Không tải được tệp mẫu (' + resp.status + '): ' + resolvedUrl);
     }
     const blob = await resp.blob();
-    const fname = fallbackName || url.split('/').pop() || 'sample.wav';
+    const fname = fallbackName || resolvedUrl.split('/').pop() || 'sample.wav';
     return new File([blob], fname, { type: blob.type || 'audio/wav' });
   }
 
@@ -812,6 +823,15 @@
     const audioUrl = existingObjectUrl || URL.createObjectURL(file);
     state.lastPredictObjectUrl = audioUrl;
 
+    let coldStartTimer = null;
+    if (API_BASE) {
+      coldStartTimer = window.setTimeout(function () {
+        if (state.isBusyPredict) {
+          setPredictLoading(true, 'ĐANG ĐÁNH THỨC ENGINE TRÊN HUGGING FACE SPACES (15–30 GIÂY LẦN ĐẦU)...');
+        }
+      }, 4000);
+    }
+
     try {
       const formData = new FormData();
       formData.append('file', file, file.name || 'input.wav');
@@ -833,8 +853,14 @@
       const data = await resp.json();
       renderPredictResult(data, audioUrl, file.name);
     } catch (err) {
-      showPredictError('Thẩm định thất bại: ' + (err && err.message ? err.message : String(err)));
+      const rawMsg = err && err.message ? err.message : String(err);
+      const friendlyMsg =
+        err && err.name === 'TypeError' && API_BASE
+          ? 'Không kết nối được tới API thẩm định (máy chủ có thể đang khởi động lại 15–30s hoặc chặn CORS). Vui lòng thử lại.'
+          : rawMsg;
+      showPredictError('Thẩm định thất bại: ' + friendlyMsg);
     } finally {
+      if (coldStartTimer) window.clearTimeout(coldStartTimer);
       setPredictLoading(false);
     }
   }
@@ -964,15 +990,15 @@
     showCloneError('');
   }
 
-  async function loadSpk0004PresetForClone() {
+  async function loadVivosPresetForClone() {
     try {
       const file = await fetchSampleAsFile(
-        '/static/samples/sample_bonafide_spk0004.wav',
-        'sample_bonafide_spk0004.wav'
+        '/static/samples/sample_bonafide_vivos.wav',
+        'sample_bonafide_vivos.wav'
       );
       setCloneReferenceFile(file);
     } catch (err) {
-      showCloneError(err && err.message ? err.message : 'Không tải được mẫu SPK_0004.');
+      showCloneError(err && err.message ? err.message : 'Không tải được mẫu VIVOS.');
     }
   }
 
@@ -1128,7 +1154,7 @@
   async function submitCloneAndAudit() {
     if (state.isBusyClone) return;
     if (!state.cloneRefFile) {
-      showCloneError('Vui lòng tải file giọng mẫu, thu âm trực tiếp hoặc chọn mẫu SPK_0004 trước khi nhân bản.');
+      showCloneError('Vui lòng tải file giọng mẫu, thu âm trực tiếp hoặc chọn mẫu VIVOS trước khi nhân bản.');
       return;
     }
 
@@ -1384,27 +1410,59 @@
     });
   }
 
-  async function hydrateBackendMetadata() {
-    // 1. Live Health status pill
+  async function hydrateBackendMetadata(isRetry) {
+    const pill = $('vtv-health-pill');
+    // 1. Live Health status pill (with single cold-start retry for HF Spaces)
+    let healthOk = false;
     try {
       const r = await fetch(ENDPOINT_HEALTH);
       if (r.ok) {
         const h = await r.json();
-        const pill = $('vtv-health-pill');
+        healthOk = true;
         if (pill) {
           const ver = h.version || '0.9.4';
           const dev = (h.device || 'CPU').toUpperCase();
           pill.textContent = 'CORE_v' + ver + ' // ' + dev + ' • θ=' + Number(h.threshold || 0).toFixed(1);
         }
       }
-    } catch (_e) { /* offline-safe */ }
+    } catch (_e) { /* handled below */ }
 
-    // 2. Check /api/v1/samples for any extra real WAVs on disk
+    if (!healthOk && API_BASE) {
+      if (pill) {
+        pill.textContent = 'CORE_v0.9.4 // ĐANG KHỞI ĐỘNG ENGINE...';
+      }
+      if (!isRetry) {
+        window.setTimeout(function () {
+          hydrateBackendMetadata(true);
+        }, 6000);
+        return;
+      }
+    }
+
+    // 2. Check /api/v1/samples for real availability + any extra WAVs on disk
     try {
       const r = await fetch(ENDPOINT_SAMPLES);
       if (!r.ok) return;
       const list = await r.json();
       if (!Array.isArray(list) || list.length === 0) return;
+
+      const unavailableUrls = new Set();
+      list.forEach(function (item) {
+        if (item && item.url && item.exists === false) {
+          unavailableUrls.add(item.url);
+        }
+      });
+
+      if (unavailableUrls.size > 0) {
+        document.querySelectorAll('[data-predict-sample], [data-play-sample], [data-scan-sample]').forEach(function (btn) {
+          const sampleUrl = btn.getAttribute('data-predict-sample') || btn.getAttribute('data-play-sample') || btn.getAttribute('data-scan-sample') || '';
+          if (unavailableUrls.has(sampleUrl)) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.title = 'Mẫu âm thanh chưa được bật trên máy chủ công khai';
+          }
+        });
+      }
 
       const grid = $('predict-samples-grid');
       if (!grid) return;
@@ -1502,7 +1560,7 @@
       btn.addEventListener('click', function () {
         openOverlay('clone');
         if (!state.cloneRefFile) {
-          loadSpk0004PresetForClone();
+          loadVivosPresetForClone();
         }
       });
     });
@@ -1529,13 +1587,13 @@
       });
     });
 
-    // Tab 02 Dropzone, SPK_0004 Preset, Scam Script Pills, Run CTA & Download Clone WAV
+    // Tab 02 Dropzone, VIVOS Preset, Scam Script Pills, Run CTA & Download Clone WAV
     wireDropzone($('clone-dropzone'), $('clone-file-input'), function (file) {
       setCloneReferenceFile(file);
     });
 
-    const btnLoadSpk = $('btn-clone-load-spk0004');
-    if (btnLoadSpk) btnLoadSpk.addEventListener('click', loadSpk0004PresetForClone);
+    const btnLoadVivos = $('btn-clone-load-vivos');
+    if (btnLoadVivos) btnLoadVivos.addEventListener('click', loadVivosPresetForClone);
 
     document.querySelectorAll('[data-scam-script]').forEach(function (pill) {
       pill.addEventListener('click', function () {

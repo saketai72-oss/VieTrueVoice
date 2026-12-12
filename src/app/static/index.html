@@ -527,7 +527,7 @@
                 <div class="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="button"
-                    data-play-sample="/static/samples/sample_bonafide_spk0004.wav"
+                    data-play-sample="/static/samples/sample_bonafide_vivos.wav"
                     data-play-tone="bonafide"
                     data-cursor="NGHE"
                     class="vtv-btn-ghost px-4 py-2.5 font-mono text-xs font-semibold tracking-[0.14em] uppercase"
@@ -550,7 +550,7 @@
                 <div class="vtv-card-media-box">
                   <img
                     src="/static/assets/card_03_cfm_comparison.png"
-                    alt="So sánh trực quan phổ Mel-Spectrogram giữa giọng người thật SPK_0004 và bản nhân bản OmniVoice CFM"
+                    alt="So sánh trực quan phổ Mel-Spectrogram giữa giọng người thật VIVOS và bản nhân bản OmniVoice CFM"
                     loading="lazy"
                     onerror="this.style.opacity='0'"
                   />
@@ -621,7 +621,7 @@
     data-lenis-prevent
     data-lenis-prevent-wheel
     data-lenis-prevent-touch
-    aria-label="Phòng Lab Thẩm Định & Nhân Bản Giọng Nói VieTrueVoice"
+    aria-label="Phòng Lab Thẩm Định Giọng Nói VieTrueVoice"
   >
     <div class="min-h-screen flex flex-col">
       <!-- Sticky Studio Header + 2-Tab Switcher -->
@@ -770,10 +770,10 @@
                 <button
                   type="button"
                   data-cursor="QUÉT"
-                  data-predict-sample="/static/samples/sample_bonafide_spk0004.wav"
+                  data-predict-sample="/static/samples/sample_bonafide_vivos.wav"
                   class="vtv-sample-pill px-3 py-2 text-left text-[11px] font-mono uppercase tracking-wider flex items-center justify-between"
                 >
-                  <span>01 // GIỌNG THẬT (SPK_0004)</span>
+                  <span>01 // GIỌNG THẬT (VIVOS)</span>
                   <span class="text-primary text-[10px]">BONA</span>
                 </button>
                 <button
@@ -988,7 +988,7 @@
         >
           <!-- Top Clone Setup Matrix -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left: Reference Voice Input (Upload / Mic / Preset SPK_0004) -->
+            <!-- Left: Reference Voice Input (Upload / Mic / Preset VIVOS) -->
             <div class="lg:col-span-5 bg-surface-container-low border border-on-surface-variant/15 p-5 space-y-4">
               <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">
                 <span>BƯỚC 1 // NẠP GIỌNG MẪU GỐC (3–8S)</span>
@@ -1015,7 +1015,7 @@
                 />
               </div>
 
-              <!-- Mic Recorder + 1-click SPK_0004 Preset -->
+              <!-- Mic Recorder + 1-click VIVOS Preset -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   id="btn-clone-mic"
@@ -1029,12 +1029,12 @@
                 </button>
 
                 <button
-                  id="btn-clone-load-spk0004"
+                  id="btn-clone-load-vivos"
                   type="button"
                   data-cursor="TẢI"
                   class="vtv-btn-ghost py-2.5 px-3 font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-primary border-primary/40 hover:bg-primary/10"
                 >
-                  Dùng mẫu giọng thật SPK_0004
+                  Dùng mẫu giọng thật VIVOS
                 </button>
               </div>
 
@@ -1343,6 +1343,7 @@
   <script src="/static/js/webgl-orb.js" defer></script>
   <script src="/static/js/audio-recorder.js" defer></script>
   <script src="/static/js/charts.js" defer></script>
+  <script src="/static/js/config.js" defer></script>
   <script src="/static/js/app.js" defer></script>
 </body>
 </html>

@@ -6,13 +6,15 @@
 
 VieTrueVoice là hệ thống phân loại nhị phân độc lập từng mẫu âm thanh tiếng Việt nhằm phân biệt giữa **Giọng thật (`Bona fide` - nhãn `1`)** và **Giọng giả (`Spoof` - nhãn `0`)** truyền qua kênh thoại viễn thông và mạng xã hội bị nén suy hao (Opus, AMR-NB, G.711 A-law, lọc băng tần $8\text{ kHz}$).
 
+Mốc vận hành hiện hành là v0.9.4. API và Bot ưu tiên `out/v0.9.4/best_model.pt` qua [bộ phân giải checkpoint](../src/app/server.py). WebGL nhận kết quả từ FastAPI. [Suy luận đa cửa sổ](LOGIC_preprocessing.md#v094-pooling) tạo điểm gộp và nhãn. Bảng bốn chặng bên dưới lưu các mốc kiến trúc W3–W8.
+
 ```mermaid
 graph TD
     RawAudio[File Âm thanh / Luồng Byte RAM] --> Preprocess[Tiền xử lý: 16kHz Mono + EBU R128/Z-score + P20 Trimming + Repeat Pad 64k]
     Preprocess --> FeatureExt[Front-End: Wav2Vec 2.0 / SincConv]
     FeatureExt --> GraphModule[Back-End: Đồ thị Chú ý Không đồng nhất HS-GAL]
     GraphModule --> Classifier[Phân loại Tuyến tính: 2 Logits]
-    Classifier --> Decision[Softmax & Ngưỡng Quyết định theta]
+    Classifier --> Decision[Gộp điểm cửa sổ và áp dụng ngưỡng]
     Decision --> Output[Kết quả: Bona fide / Spoof + Độ tin cậy + Log SHA-256]
 ```
 
@@ -21,7 +23,7 @@ graph TD
 | **1. Tạo & Chuẩn bị Dữ liệu (Must #1 - W3, W4)** | Dữ liệu khoa học VIVOS (65 spk) & Common Voice 8.0 (419 spk) + Bộ nghiệm thu độc lập 5 tình nguyện viên `SPK_0003`..`SPK_0007` (84 clips x 5 codecs = 420 clips + 375 clips Unseen VoiceStudio CFM Spoof cô lập 100% khỏi train/dev/test) + Văn bản kịch bản | Phân hoạch V12/V14/V20; clip đơn 3.5–7.5s (`allow_stitching=False`); sinh kép `DUAL_OUTPUT` (F5-TTS & VieNeu-TTS v3 Turbo); lọc 4 cổng (Gate 1–4 Label-Free Prosody); Hard Text-Disjoint; TelephonyCompressor | $\ge 1.000$ mẫu Bona fide + $\ge 2.000$ mẫu Spoof (độc lập $\approx 2:1$) + Manifests 18 cột (`pre_codec`), Paired Triplets 1:1:1 cho Eval |
 | **2. Tiền xử lý & Augmentation (W4, W5)** | File âm thanh thô đa định dạng (24kHz / 48kHz / 16kHz, Stereo/Mono) | Chuyển Mono, Resample 16kHz, chuẩn hóa EBU R128 (-23 LUFS) / Z-score, cắt khoảng lặng (20th percentile), Cắt/Đệm 4s (64.000 mẫu), RawBoost + Nén Opus/AMR-NB/G.711/lọc 8kHz | Tensor Waveform chuẩn hóa $(1, 64000)$ mô phỏng lệch miền (domain shift) qua Zalo/PSTN/GSM |
 | **3. Huấn luyện & Đối chứng (Must #2 - W5)** | Batch Tensor Waveform $(1, 64000)$ + Nhãn (`0`: Spoof, `1`: Bona fide) | Huấn luyện Baseline LFCC+GMM (`scripts/eval_gmm.py`) và 3 nhánh SSL-AASIST trên Kaggle GPU (`train_kaggle.ipynb`): Nhánh A (Clean, 4+60ep), Nhánh B0 (Codec, 4+20ep), Nhánh B (VieTrueVoice: Codec+RawBoost, 4+20ep). Weighted CE động $w_c = \frac{N}{2 \cdot N_c}$ (tập Train Dual-Seen ở v0.4.7+ bao gồm cả F5-TTS và VieNeu-TTS v3 Turbo, cô lập 100% Unseen VoiceStudio CFM). | Checkpoint `best_model_{A,B0,B}.pt` + Bảng đối chứng `h1_comparison.csv` ($\Delta\text{EER} \ge 30\%$) & `h2_unseen_tts.csv` ($\text{EER} \le 15\%$) |
-| **4. Đánh giá, Triển khai & Pilot (Must #2, #3 - W5–W8)** | Đoạn thoại nghi ngờ (5–10s) từ Web Gradio hoặc chuyển tiếp qua Bot Telegram | Suy luận qua FastAPI trên AWS EC2 + Log ẩn danh SHA-256; 310/310 unit tests xanh 100%, bộ eval $\ge 30$ tình huống; Pilot với CLB ATTT HUTECH | Giảm $\ge 30\%$ EER tập nén (H1), EER Unseen TTS $\le 15\%$ (H2), Trung vị độ trễ $\le 3$ giây (30 lần đo) |
+| **4. Đánh giá, Triển khai & Kiểm chứng (Must #2, #3 - W5–W9)** | Đoạn thoại nghi ngờ (5–10s) từ Brutalist WebGL UI (`/`) hoặc chuyển tiếp qua Bot Telegram | Suy luận qua FastAPI / Docker + Log ẩn danh SHA-256; kiểm thử TDD CI xanh 100%, bộ AI Eval $\ge 30$ ca, đối chứng P1–P4 và 3 seed toàn tập (không thực hiện Pilot ngoài) | Giảm $\ge 30\%$ EER tập nén (H1), EER Unseen TTS $\le 15\%$ (H2), Trung vị độ trễ $\le 3$ giây (30 lần đo) |
 
 ---
 
@@ -40,6 +42,8 @@ graph TD
 ## 3. Kiến Trúc Huấn Luyện Hybrid & Môi Trường Đám Mây AWS
 
 ### Kiến Trúc Hybrid (Local Code <-> Kaggle GPU)
+[Đợt kiểm chứng toàn tập ba seed](LOGIC_models.md#v094-full-training) chạy trên RTX 3050 Laptop GPU cục bộ. [Kết quả Test 15.980 tệp](STANDARDS_api-benchmarks.md#v094-full-retraining) là mốc đánh giá offline của đợt này.
+
 1. **Máy Local**: Quản lý kho mã nguồn Git, viết kịch bản TDD bằng `pytest` (310/310 unit tests xanh 100%), đóng gói mã nguồn và kiểm soát ranh giới split.
 2. **Kaggle GPU & Google Colab GPU (Tesla T4 16GB VRAM)**:
    - Kernel sinh dữ liệu: `nguyenthanhtai1959/vietrue-model-training` (V22) tạo ra `VieTrueVoice_data_processed.zip` (3.26 GB).
@@ -52,6 +56,7 @@ graph TD
 - **Bộ tệp cấu hình triển khai hoàn chỉnh**:
   - `Dockerfile` & `docker-compose.yml`: Container hóa chuẩn Python 3.12-slim, non-root `appuser`, FFmpeg in-memory audio decoding (2 container cho môi trường Local/EC2).
   - `Dockerfile.deploy`, `docker-compose.deploy.yml`, `requirements-deploy.txt` & `scripts/run_vps.py`: Gói triển khai **VPS Free 24/7** đơn tiến trình (CPU PyTorch `whl/cpu`, chia sẻ 1 model duy nhất giữa FastAPI Web UI và Telegram Bot, dùng `src/models/wav2vec2_vn_config.json` + `torch.device("meta")` + `assign=True` tránh tải `1.44 GB` từ HuggingFace Hub, khóa mặc định `VTV_ENABLE_LIVE_CLONE=false`, `MALLOC_ARENA_MAX=2`).
+  - `Dockerfile.hf`, `scripts/deploy_hf.py`, `vercel.json` & `src/app/static/js/config.js`: Cấu hình **Triển khai Công khai 0đ 3 Tầng**: (1) Private HF Model Hub giữ `best_model.pt` (`SHA-256` xác thực khi boot) và 5 mẫu `.wav`; (2) Public HF Spaces Docker (`UID 1000`, port `7860`, 16 GB RAM) chạy hợp nhất FastAPI + Telegram Bot qua `scripts/run_vps.py` với `VTV_CORS_ORIGINS` và `VTV_ENABLE_LIVE_CLONE=false` (`403`); (3) Vercel Static Frontend phục vụ WebGL UI, **ẩn hoàn toàn `CASE 03` và Chức năng 2 Clone giọng trực tiếp**, chỉ hiển thị `CASE 01`/`CASE 02` và Chức năng 1 Kiểm định giọng nói.
   - `scripts/aws_deploy_ec2.sh`: Script tự động cài đặt Docker, NVIDIA Container Toolkit, pull image từ Amazon ECR và khởi chạy.
   - `deploy/aws/s3_lifecycle_policy.json`: Cấu hình S3 Lifecycle tự động hủy vĩnh viễn tệp âm thanh tạm sau 1 ngày (Luật 91/2025/QH15).
   - `deploy/aws/iam_policy.json`: IAM Policy quyền tối thiểu (Least Privilege) cho EC2 Instance Role.
@@ -63,12 +68,10 @@ graph TD
 
 ---
 
-## 4. Kiểm Thử Độc Lập Với Đơn Vị Pilot (CLB An Toàn Thông Tin HUTECH)
+## 4. Phạm Vi Đánh Giá Độc Lập (Không Thực Hiện Pilot Ngoài)
 
-- **Đơn vị Pilot chính**: **CLB An toàn thông tin HUTECH** (Người liên hệ: Thầy Nguyễn Trọng Minh Hồng Phước).
-- **Đơn vị dự phòng**: CLB Trí tuệ Nhân tạo HUTECH và Dự án ChongLuaDao.vn.
-- **Thời gian thực hiện**: W7–W8 (từ 04/12/2026).
-- **Vai trò**: Đóng vai trò Red Team kiểm thử độc lập, tự tạo mẫu giọng giả (có phiếu đồng ý) để thử thách hệ thống, ký biên bản nghiệm thu Bảng trước–sau (Bảng 3.3). CLB nhận lại bộ dữ liệu, mô hình và Web Demo/API làm tư liệu nghiên cứu.
+- **Quyết định phạm vi (chốt 11/12/2026)**: Hạng mục **Thử nghiệm Pilot & Nghiệm thu độc lập với đơn vị bên ngoài (CLB An toàn thông tin HUTECH)** được chính thức **không thực hiện**.
+- **Phương án đánh giá thay thế đã hoàn tất**: Đánh giá thực nghiệm trên 4 giao thức công bằng `P1–P4` (trong đó `P4` gồm 5 tình nguyện viên `SPK_0003`..`SPK_0007` cô lập khỏi Train/Dev), kiểm chứng huấn luyện toàn tập 3 seed (`42, 137, 2718`), kiểm thử đầu cuối Web UI / API / Bot Telegram và bộ đánh giá AI Eval 30 tình huống.
 
 ---
 

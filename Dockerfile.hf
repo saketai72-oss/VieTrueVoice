@@ -1,0 +1,42 @@
+# Hugging Face Spaces (Docker SDK, CPU Basic 2 vCPU / 16 GB RAM, port 7860)
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libsndfile1 \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-deploy.txt .
+RUN pip install --no-cache-dir -r requirements-deploy.txt
+
+COPY src/ /app/src/
+COPY scripts/run_vps.py /app/scripts/run_vps.py
+
+RUN useradd -m -u 1000 user \
+    && mkdir -p /tmp/model /tmp/hf /tmp/benchmarks /app/src/app/static/samples \
+    && chown -R user:user /app /tmp/model /tmp/hf /tmp/benchmarks
+
+USER user
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HF_HOME=/tmp/hf \
+    VTV_CHECKPOINT=/tmp/model/best_model.pt \
+    VTV_CHECKPOINT_SHA256=30a383256458740ee8220d5cc242e2d91b98ae0d69d0f7f858ec49ee511b29dc \
+    VTV_LATENCY_LOG=/tmp/benchmarks/latency_log.json \
+    VTV_DEVICE=cpu \
+    VTV_ENABLE_LIVE_CLONE=false \
+    MALLOC_ARENA_MAX=2 \
+    TORCH_NUM_THREADS=2 \
+    PORT=7860
+
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+  CMD curl -f http://localhost:${PORT:-7860}/health || exit 1
+
+CMD ["python", "scripts/run_vps.py"]

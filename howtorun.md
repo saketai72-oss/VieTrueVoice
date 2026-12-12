@@ -2,6 +2,27 @@
 
 Dự án hỗ trợ huấn luyện trực tiếp trên GPU cục bộ (`scripts/run_v8_1_phase_train.py`, `scripts/train.py`), kiểm thử CI (`pytest`) và triển khai qua FastAPI / Brutalist WebGL Forensics Web UI (`/`) / Docker. Các trình sinh notebook Colab/Kaggle nằm trong `scripts/build_*_notebook.py` (tạo tự động khi cần).
 
+Thêm `--results-dir out/ten-lan-huan-luyen/results` vào lệnh `scripts/train.py` để xuất cấu hình, CSV và đồ thị từng epoch cùng trọng số tốt nhất và cuối cùng. Xem mục 4 trong [LOGIC_models.md](docs/LOGIC_models.md) để đọc quy ước đo.
+
+Hồ sơ tái lập Phụ lục D nằm trong [gói kiểm chứng trên tập con, cục bộ](out/bao_cao_tong_hop/results/retraining/README.md).
+
+<a id="tai-lap-huan-luyen-toan-tap"></a>
+
+## Tái lập huấn luyện toàn tập ba seed
+
+Đợt 11/12/2026 đã hoàn tất. Dùng Python của dự án có CUDA, dữ liệu và checkpoint v0.9.4, rồi chạy từ thư mục gốc VieTrueVoice. Khi tái lập trên máy khác, chép riêng thư mục `retraining_full/code/` từ [gói kết quả cục bộ](out/bao_cao_tong_hop/VieTrueVoice_huan_luyen_toan_tap_3seed.zip) vào thư mục kết quả mới.
+
+```powershell
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+$env:MPLBACKEND = 'Agg'
+$fullRunDir = 'out/bao_cao_tong_hop/results/retraining_full'
+python "$fullRunDir/code/train_full.py"
+python "$fullRunDir/code/evaluate_full.py"
+```
+
+Trình huấn luyện kiểm tra SHA-256 trọng số khởi tạo và manifest, tiếp tục từ checkpoint epoch đã lưu, và kiểm tra best/last trước khi bỏ qua seed hoàn thành. Trình đánh giá dùng cùng 15.980 tệp cho cả bốn trọng số và kiểm tra SHA-256 trước khi tái sử dụng CSV điểm. Cấu hình chuẩn và số liệu nằm ở [LOGIC_models.md](docs/LOGIC_models.md#v094-full-training) và [STANDARDS_api-benchmarks.md](docs/STANDARDS_api-benchmarks.md#v094-full-retraining). Gói ZIP chứa log và mã tái lập. Các checkpoint best/last nằm trong thư mục `seed_<seed>/checkpoints/` của máy chạy.
+
 ---
 
 ## 1. Sinh notebook Colab / Kaggle (tùy chọn)
@@ -296,6 +317,26 @@ docker compose -f docker-compose.deploy.yml up -d --build
 # 4. (Tùy chọn) Mở HTTPS miễn phí không cần mua tên miền cho Web / Zalo Webhook bằng Cloudflare Tunnel:
 # cloudflared tunnel --url http://localhost:8000
 ```
+
+### 6.5 Triển khai Công khai 0đ (HF Private Model Hub + HF Spaces Docker + Vercel Frontend)
+Kiến trúc tách 3 tầng không chi phí, giữ trọng số & tệp `.wav` trong repo Private và khóa cứng các chức năng nhạy cảm khi công khai:
+1. **HF Model Hub (Private)**: Lưu `best_model.pt` (`361,85 MiB`, SHA-256 `30a383256458740ee8220d5cc242e2d91b98ae0d69d0f7f858ec49ee511b29dc`) và 5 tệp mẫu công khai từ tập VIVOS (`samples/*.wav`, hoàn toàn không sử dụng giọng tình nguyện viên).
+2. **HF Spaces (`Dockerfile.hf`, Docker SDK, 2 vCPU / 16 GB RAM, cổng `7860`)**: Chạy `scripts/run_vps.py` (FastAPI + Telegram Bot chung 1 model), tự tải trọng số & mẫu từ Private Hub lúc boot, khóa cứng `VTV_ENABLE_LIVE_CLONE=false` (`403` trên `/api/v1/clone-and-audit`).
+3. **Vercel Hobby (`vercel.json`, Root/Output `src/app/static`)**: Phục vụ giao diện WebGL qua CDN HTTPS, chỉ hiển thị `CASE 01` & `CASE 02` (ẩn `CASE 03`), chỉ mở Chức năng 1 Kiểm định (ẩn Tab Clone).
+
+```bash
+# 1. Kiểm tra đóng gói cục bộ (không gọi mạng)
+python scripts/deploy_hf.py --dry-run --hf-user <HF_USER>
+
+# 2. Upload trọng số (+ mẫu) lên Private Model Hub và đẩy Space Docker
+hf auth login
+python scripts/deploy_hf.py --upload-model --deploy-space --set-telegram-secret --cors-origins "https://<VERCEL_DOMAIN>"
+```
+
+- **Biến & Secret trên HF Space**: Variables gồm `VTV_HF_REPO_ID`, `VTV_HF_FILENAME=best_model.pt`, `VTV_CHECKPOINT_SHA256`, `VTV_ENABLE_LIVE_CLONE=false`, `VTV_CORS_ORIGINS`; Secrets gồm `HF_TOKEN` (Read token để kéo model Private) và `TELEGRAM_BOT_TOKEN`.
+- **Biến trên Vercel**: Đặt `VTV_API_BASE=https://<hf_user>-vietruevoice-api.hf.space` (build script tự sinh `src/app/static/js/config.js`).
+- **Xác minh sau deploy**: `GET /health` trả `live_clone_enabled: false`, `model_loaded: true`, `telegram_bot_enabled: true`; `POST /api/v1/clone-and-audit` trả HTTP `403`; giao diện Vercel chỉ hiện `CASE 01` & `CASE 02` và Tab Kiểm định.
+- **Rollback**: Trên Vercel chọn Deployment ổn định trước đó (`Instant Rollback`); trên HF Space revert commit hoặc xóa tệp lỗi trên nhánh `main` của Space.
 
 ---
 

@@ -72,6 +72,15 @@ def _resolve_enable_live_clone(explicit: bool | None) -> bool:
     return raw in {"1", "true", "yes", "on"}
 
 
+def _resolve_cors_origins() -> list[str]:
+    """Parse VTV_CORS_ORIGINS comma-separated origins, defaulting to wildcard for open API use."""
+    raw = os.environ.get("VTV_CORS_ORIGINS", "*").strip()
+    if not raw or raw == "*":
+        return ["*"]
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    return origins or ["*"]
+
+
 def _wants_html(request: Request) -> bool:
     return "text/html" in request.headers.get("accept", "").lower()
 
@@ -96,8 +105,8 @@ def _render_error_html(status_code: int, path: str, detail: str = "") -> str:
 
 _SAMPLE_CATALOG: tuple[dict[str, str], ...] = (
     {
-        "filename": "sample_bonafide_spk0004.wav",
-        "label": "01 // GIỌNG THẬT (SPK_0004)",
+        "filename": "sample_bonafide_vivos.wav",
+        "label": "01 // GIỌNG THẬT (VIVOS)",
         "category": "BONA_FIDE",
         "codec": "Clean 16kHz PCM",
     },
@@ -358,11 +367,12 @@ def create_app(
     )
     app.state.model = model
     app.state.live_clone_enabled = clone_enabled
+    app.state.telegram_bot_enabled = False
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
+        allow_origins=_resolve_cors_origins(),
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -401,9 +411,11 @@ def create_app(
             "status": "ok",
             "version": APP_VERSION,
             "model": str(ckpt_path),
+            "model_loaded": model is not None,
             "device": device,
             "threshold": threshold,
             "live_clone_enabled": clone_enabled,
+            "telegram_bot_enabled": bool(getattr(app.state, "telegram_bot_enabled", False)),
         }
 
     @app.get("/api/v1/samples")
@@ -583,7 +595,7 @@ def create_app(
             try:
                 cloner.target_text = target_text or DEFAULT_TARGET_TEXT
                 ref_txt = custom_ref_text
-                if not ref_txt and ("spk0004" in str(file.filename).lower() or "sample_bonafide" in str(file.filename).lower()):
+                if not ref_txt and ("vivos" in str(file.filename).lower() or "sample_bonafide" in str(file.filename).lower()):
                     ref_txt = DEFAULT_REF_PROMPT
 
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp_f:

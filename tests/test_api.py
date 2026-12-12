@@ -291,3 +291,35 @@ def test_resolve_default_checkpoint_prefers_v094(tmp_path):
     assert resolve_default_checkpoint((v094, legacy)) == v094
     v094.unlink()
     assert resolve_default_checkpoint((v094, legacy)) == legacy
+
+
+def test_cors_origins_configured_and_health_reports_runtime_flags(tmp_path, monkeypatch):
+    """VTV_CORS_ORIGINS governs CORS across API and /static without credentials, and /health exposes runtime flags."""
+    monkeypatch.setenv("VTV_CORS_ORIGINS", "https://vietruevoice.vercel.app,http://localhost:3000")
+    app = create_app(
+        checkpoint_path=tmp_path / "stub-checkpoint.pt",
+        device="cpu",
+        latency_log_path=tmp_path / "latency_log.json",
+        model_loader=lambda checkpoint_path, device: StubModel(),
+    )
+    app.state.telegram_bot_enabled = True
+
+    with TestClient(app) as client:
+        ok_resp = client.get("/health", headers={"Origin": "https://vietruevoice.vercel.app"})
+        assert ok_resp.status_code == 200
+        assert ok_resp.headers.get("access-control-allow-origin") == "https://vietruevoice.vercel.app"
+        assert ok_resp.headers.get("access-control-allow-credentials") != "true"
+        payload = ok_resp.json()
+        assert payload["model_loaded"] is True
+        assert payload["telegram_bot_enabled"] is True
+
+        static_resp = client.get(
+            "/static/assets/logo.svg",
+            headers={"Origin": "https://vietruevoice.vercel.app"},
+        )
+        assert static_resp.status_code == 200
+        assert static_resp.headers.get("access-control-allow-origin") == "https://vietruevoice.vercel.app"
+
+        blocked_resp = client.get("/health", headers={"Origin": "https://evil.example"})
+        assert blocked_resp.status_code == 200
+        assert "access-control-allow-origin" not in blocked_resp.headers

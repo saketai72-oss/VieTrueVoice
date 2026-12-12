@@ -126,3 +126,150 @@ def test_vps_deploy_artifacts_exist_and_lock_live_clone():
     assert "VTV_ENABLE_LIVE_CLONE=false" in df_txt
     assert "MALLOC_ARENA_MAX=2" in df_txt
     assert "scripts/run_vps.py" in df_txt
+
+    assert "huggingface_hub" in req_txt
+
+
+def test_ensure_checkpoint_file_skips_download_when_local_valid(tmp_path):
+    """ensure_checkpoint_file skips network download if local file exists and passes SHA-256."""
+    import hashlib
+    from scripts.run_vps import ensure_checkpoint_file
+
+    ckpt = tmp_path / "best_model.pt"
+    payload = b"valid-model-weights"
+    ckpt.write_bytes(payload)
+    expected_sha = hashlib.sha256(payload).hexdigest()
+
+    calls = []
+
+    def fail_if_called(**_kwargs):
+        calls.append(_kwargs)
+        raise AssertionError("Should not download when local file is valid")
+
+    resolved = ensure_checkpoint_file(
+        ckpt,
+        hf_repo_id="demo/vietruevoice-v0.9.4",
+        expected_sha256=expected_sha,
+        downloader=fail_if_called,
+    )
+    assert resolved == ckpt
+    assert calls == []
+
+
+def test_ensure_checkpoint_file_downloads_from_hf_and_verifies_sha(tmp_path):
+    """ensure_checkpoint_file downloads from private HF repo when absent locally and validates SHA-256."""
+    import hashlib
+    from scripts.run_vps import ensure_checkpoint_file
+
+    ckpt = tmp_path / "model" / "best_model.pt"
+    payload = b"hf-downloaded-weights"
+    expected_sha = hashlib.sha256(payload).hexdigest()
+    recorded = []
+
+    def fake_downloader(*, repo_id, filename, token, local_dir):
+        recorded.append((repo_id, filename, token, local_dir))
+        out = Path(local_dir) / filename
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(payload)
+        return str(out)
+
+    resolved = ensure_checkpoint_file(
+        ckpt,
+        hf_repo_id="demo/vietruevoice-v0.9.4",
+        hf_filename="best_model.pt",
+        hf_token="hf_secret_read",
+        expected_sha256=expected_sha,
+        downloader=fake_downloader,
+    )
+    assert resolved == ckpt
+    assert ckpt.is_file()
+    assert recorded == [("demo/vietruevoice-v0.9.4", "best_model.pt", "hf_secret_read", str(ckpt.parent))]
+
+
+def test_ensure_checkpoint_file_deletes_corrupt_download_on_sha_mismatch(tmp_path):
+    """Corrupted downloaded checkpoints are deleted immediately and raise ValueError."""
+    from scripts.run_vps import ensure_checkpoint_file
+
+    ckpt = tmp_path / "model" / "best_model.pt"
+
+    def bad_downloader(*, repo_id, filename, token, local_dir):
+        out = Path(local_dir) / filename
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"corrupted-bytes")
+        return str(out)
+
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        ensure_checkpoint_file(
+            ckpt,
+            hf_repo_id="demo/vietruevoice-v0.9.4",
+            hf_filename="best_model.pt",
+            expected_sha256="0" * 64,
+            downloader=bad_downloader,
+        )
+
+    assert not ckpt.exists(), "Corrupted downloaded file must be unlinked on SHA-256 mismatch"
+
+
+def test_ensure_demo_samples_skips_without_repo_and_downloads_cleanly(tmp_path, monkeypatch):
+    """ensure_demo_samples does nothing without repo_id, downloads cleanly without .cache/, and tolerates single errors."""
+    from scripts.run_vps import ensure_demo_samples
+    from src.app.server import _SAMPLE_CATALOG
+
+    samples_dir = tmp_path / "samples"
+    monkeypatch.delenv("VTV_HF_REPO_ID", raising=False)
+    assert ensure_demo_samples(samples_dir=samples_dir) == 0
+
+    hub_cache = tmp_path / "hub_cache"
+    hub_cache.mkdir()
+
+    def selective_downloader(*, repo_id, filename, token):
+        assert repo_id == "demo/vietruevoice-v0.9.4"
+        assert token == "hf_read"
+        if filename.endswith("sample_spoof_f5tts.wav"):
+            raise RuntimeError("Transient 404")
+        cached = hub_cache / Path(filename).name
+        cached.write_bytes(b"RIFFdemo")
+        return str(cached)
+
+    downloaded = ensure_demo_samples(
+        samples_dir=samples_dir,
+        hf_repo_id="demo/vietruevoice-v0.9.4",
+        hf_token="hf_read",
+        downloader=selective_downloader,
+    )
+    assert downloaded == len(_SAMPLE_CATALOG) - 1
+    assert (samples_dir / "sample_bonafide_vivos.wav").is_file()
+    assert not (samples_dir / "sample_spoof_f5tts.wav").exists()
+    assert not (samples_dir / ".cache").exists()
+
+
+def test_hf_spaces_dockerfile_and_stage_bundle(tmp_path):
+    """Dockerfile.hf targets UID 1000 & port 7860, and stage_space_bundle excludes weights, audio, cache & secrets."""
+    from scripts.deploy_hf import stage_space_bundle
+
+    df_hf = ROOT / "Dockerfile.hf"
+    assert df_hf.is_file()
+    df_txt = df_hf.read_text(encoding="utf-8")
+    assert "useradd -m -u 1000 user" in df_txt
+    assert "PORT=7860" in df_txt
+    assert "VTV_ENABLE_LIVE_CLONE=false" in df_txt
+    assert "VTV_CHECKPOINT_SHA256=" in df_txt
+    assert "scripts/run_vps.py" in df_txt
+
+    staged = tmp_path / "hf_space_stage"
+    staged_files = stage_space_bundle(staged)
+    assert "README.md" in staged_files
+    assert "Dockerfile" in staged_files
+    assert "requirements-deploy.txt" in staged_files
+    assert "scripts/run_vps.py" in staged_files
+    assert "src/app/server.py" in staged_files
+
+    readme_txt = (staged / "README.md").read_text(encoding="utf-8")
+    assert "sdk: docker" in readme_txt
+    assert "app_port: 7860" in readme_txt
+
+    for rel in staged_files:
+        low = rel.lower()
+        assert not low.endswith((".pt", ".pth", ".ckpt", ".wav", ".pyc", ".pyo")), f"Forbidden staged file: {rel}"
+        assert "__pycache__" not in low
+        assert not low.startswith(("data/", "out/", ".env"))

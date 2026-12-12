@@ -115,7 +115,7 @@ def main() -> None:
     else:
         print("Không có file chỉ định. Đang chạy kiểm thử tự động trên 3 mẫu đối chứng:")
         samples = [
-            ("Giọng Thật (Bona Fide - SPK_0004)", "src/app/static/samples/sample_bonafide_spk0004.wav"),
+            ("Giọng Thật (Bona Fide - VIVOS)", "src/app/static/samples/sample_bonafide_vivos.wav"),
             ("Giọng Giả Seen TTS (F5-TTS)", "src/app/static/samples/sample_spoof_f5tts.wav"),
             ("Giọng Giả OmniVoice CFM", "src/app/static/samples/sample_spoof_voicestudio_cfm.wav"),
         ]

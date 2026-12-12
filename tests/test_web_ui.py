@@ -122,3 +122,41 @@ def test_forensic_overlay_scroll_alignment():
     assert 'rel="icon" type="image/svg+xml" href="/static/assets/logo.svg"' in index_html
     assert 'href="/favicon.ico"' in index_html
 
+
+def test_public_vercel_deploy_artifacts_and_lockdown():
+    """Vercel static config, runtime API_BASE resolution, GSAP hidden-card filter, and clone-label removal work together."""
+    import json
+
+    config_js = STATIC_DIR / "js" / "config.js"
+    assert config_js.is_file()
+    assert "VTV_API_BASE" in config_js.read_text(encoding="utf-8")
+
+    vercel_json_path = ROOT / "vercel.json"
+    assert vercel_json_path.is_file()
+    vercel_cfg = json.loads(vercel_json_path.read_text(encoding="utf-8"))
+    assert vercel_cfg["outputDirectory"] == "src/app/static"
+    assert any(
+        r.get("source") == "/static/:path*" and r.get("destination") == "/:path*"
+        for r in vercel_cfg.get("rewrites", [])
+    )
+    assert "config.js" in vercel_cfg.get("buildCommand", "")
+
+    index_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    idx_cfg = index_html.find("/static/js/config.js")
+    idx_app = index_html.find("/static/js/app.js")
+    assert idx_cfg != -1 and idx_app != -1 and idx_cfg < idx_app, "config.js must load before app.js"
+    assert 'aria-label="Phòng Lab Thẩm Định Giọng Nói VieTrueVoice"' in index_html
+
+    app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
+    assert ".vtv-stack-card:not([hidden])" in app_js
+    assert "window.VTV_API_BASE" in app_js
+    assert "resolveSampleUrl" in app_js
+    assert "sample_bonafide_vivos.wav" in index_html
+    assert "sample_bonafide_vivos.wav" in app_js
+    assert "spk0004" not in index_html.lower() and "spk_0004" not in index_html.lower()
+    assert "spk0004" not in app_js.lower() and "spk_0004" not in app_js.lower()
+
+    err_html = (STATIC_DIR / "404.html").read_text(encoding="utf-8")
+    assert "/static/js/config.js" in err_html
+    assert "{{STATUS_CODE}}" in err_html
+
