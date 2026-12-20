@@ -113,3 +113,92 @@ def test_quality_metrics_gate4_integration():
     assert qm["gate4_pass"] is False
     assert qm["dialect_drift"] is True
     assert qm.get("dialect_score") == 0.55
+
+
+def test_evaluate_prosodic_consistency_rejects_missing_ref_in_strict_mode():
+    """Strict Gate 4 must never silently pass when reference audio is missing or unvoiced."""
+    sr = 16000
+    t = np.linspace(0, 1.5, int(1.5 * sr), endpoint=False)
+    sig = (0.35 * np.sin(2 * np.pi * 150 * t)).astype(np.float32)
+
+    score, match, drift = evaluate_prosodic_consistency(
+        audio=sig,
+        sr=sr,
+        ref_audio=None,
+        ref_sr=sr,
+        strict=True,
+    )
+    assert match is False
+    assert drift is True
+    assert score == 0.0
+
+
+def test_evaluate_prosodic_consistency_rejects_excessive_pitch_jumps():
+    """Gate 4 must fail when pitch jump rate > 0.18 even if mean F0 matches reference."""
+    sr = 16000
+    t = np.linspace(0, 2.0, int(2.0 * sr), endpoint=False)
+    ref = (0.35 * np.sin(2 * np.pi * 150 * t)).astype(np.float32)
+
+    # Alternate abruptly between 110 Hz and 190 Hz every 50 ms -> huge jump rate, ~150 Hz mean
+    seg_freqs = np.where(((t * 20).astype(int) % 2) == 0, 110.0, 190.0)
+    phase = 2 * np.pi * np.cumsum(seg_freqs) / sr
+    jumpy = (0.35 * np.sin(phase)).astype(np.float32)
+
+    score, match, drift = evaluate_prosodic_consistency(
+        audio=jumpy,
+        sr=sr,
+        ref_audio=ref,
+        ref_sr=sr,
+        strict=True,
+    )
+    assert match is False
+    assert drift is True
+    assert score <= 1.0
+
+
+def test_multigate_strict_cer_duration_and_default_gate4():
+    """MultiGateEvaluator enforces CER<=0.08, dur>=1.0s, enrollment centroid, and strict Gate 4 failure when ref missing."""
+    from unittest.mock import MagicMock
+    import torch
+    from src.vitruevoice.evaluator import MultiGateEvaluator
+
+    ev = MultiGateEvaluator.__new__(MultiGateEvaluator)
+    ev.device = "cpu"
+    ev.asr_pipe = MagicMock(return_value={"text": "xin chào việt nam"})
+    ev._ref_emb_cache = {}
+    emb = torch.ones(192)
+    ev.spk_classifier = MagicMock()
+    ev.spk_classifier.encode_batch = MagicMock(return_value=emb.unsqueeze(0).unsqueeze(0))
+
+    sr = 16000
+    # Too short (0.8s < 1.0s) must fail Gate 3
+    t_short = np.linspace(0, 0.8, int(0.8 * sr), endpoint=False)
+    sig_short = (0.2 * np.sin(2 * np.pi * 150 * t_short)).astype(np.float32)
+    qm_short = ev.evaluate(
+        audio=sig_short,
+        sr=sr,
+        target_text="xin chào việt nam",
+        ref_audio_path="",
+        enrollment_centroid=emb / torch.norm(emb),
+        strict_gates=True,
+    )
+    assert qm_short.gate3_pass is False
+    assert qm_short.gate4_pass is False
+    assert qm_short.overall_pass is False
+
+    # Valid duration (1.5s) but missing ref_audio_path in strict_gates mode must fail Gate 4
+    t_ok = np.linspace(0, 1.5, int(1.5 * sr), endpoint=False)
+    sig_ok = (0.2 * np.sin(2 * np.pi * 150 * t_ok)).astype(np.float32)
+    qm_noref = ev.evaluate(
+        audio=sig_ok,
+        sr=sr,
+        target_text="xin chào việt nam",
+        ref_audio_path="",
+        enrollment_centroid=emb / torch.norm(emb),
+        strict_gates=True,
+    )
+    assert qm_noref.gate1_pass is True
+    assert qm_noref.gate2_pass is True
+    assert qm_noref.gate3_pass is True
+    assert qm_noref.gate4_pass is False
+    assert qm_noref.overall_pass is False
