@@ -156,6 +156,43 @@ def test_evaluate_prosodic_consistency_rejects_excessive_pitch_jumps():
     assert score <= 1.0
 
 
+def test_evaluate_prosodic_consistency_allows_matching_high_ref_jumps(monkeypatch):
+    """Strict Gate 4 allows synth_jumps > 0.18 when jump_excess <= 0.18, and rejects jump_excess > 0.18."""
+    dummy = np.zeros(16000, dtype=np.float32)
+
+    # Case 1: Naturally dynamic speaker (ref_jumps=0.22, synth_jumps=0.25 -> jump_excess=0.03 <= 0.18) -> PASS
+    seq_pass = iter([
+        {"mean_f0": 150.0, "std_f0": 45.0, "cv_f0": 0.30, "pitch_jump_rate": 0.25},  # synth
+        {"mean_f0": 148.0, "std_f0": 42.0, "cv_f0": 0.28, "pitch_jump_rate": 0.22},  # ref
+    ])
+    monkeypatch.setattr(
+        "src.vitruevoice.dialect_evaluator.compute_pitch_dynamics",
+        lambda audio, sr=16000: next(seq_pass),
+    )
+    score, match, drift = evaluate_prosodic_consistency(
+        audio=dummy, sr=16000, ref_audio=dummy, ref_sr=16000, strict=True
+    )
+    assert match is True
+    assert drift is False
+    assert score >= 0.90
+
+    # Case 2: Excessive relative pitch jumps (ref_jumps=0.10, synth_jumps=0.35 -> jump_excess=0.25 > 0.18) -> FAIL
+    seq_fail = iter([
+        {"mean_f0": 150.0, "std_f0": 30.0, "cv_f0": 0.20, "pitch_jump_rate": 0.35},  # synth
+        {"mean_f0": 150.0, "std_f0": 30.0, "cv_f0": 0.20, "pitch_jump_rate": 0.10},  # ref
+    ])
+    monkeypatch.setattr(
+        "src.vitruevoice.dialect_evaluator.compute_pitch_dynamics",
+        lambda audio, sr=16000: next(seq_fail),
+    )
+    score_f, match_f, drift_f = evaluate_prosodic_consistency(
+        audio=dummy, sr=16000, ref_audio=dummy, ref_sr=16000, strict=True
+    )
+    assert match_f is False
+    assert drift_f is True
+    assert score_f >= 0.65
+
+
 def test_multigate_strict_cer_duration_and_default_gate4():
     """MultiGateEvaluator enforces CER<=0.08, dur>=1.0s, enrollment centroid, and strict Gate 4 failure when ref missing."""
     from unittest.mock import MagicMock

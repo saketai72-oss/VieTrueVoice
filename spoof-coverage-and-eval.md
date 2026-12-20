@@ -60,13 +60,13 @@ ràng buộc không giao nhau                  ├── inputs/  (VIVOS, CV 8.0
 | **G1 · Đúng lời** | `WER ≤ 15%`, `CER ≤ 8%`, `is_catastrophic = False` | Kiểm tra khớp lời ref; giữ nguyên prompt thô, thử seed kế tiếp. |
 | **G2 · Đúng người** | Cosine ECAPA với **tâm 4 câu enroll** ≥ ngưỡng riêng `T_spk` ∈ `[0,4905; 0,62]` | Chuyển sang ref dự phòng trong top 3 cùng người. |
 | **G3 · Tín hiệu** | Không NaN/Inf, dài `≥ 1,0 s`, `RMS ≥ 0,01`, `Peak ≤ 0,999` | Kiểm tra giải mã / câm / vỡ tiếng trước khi thử lại. |
-| **G4 · Ngữ điệu** | YIN `65–400 Hz` hợp lệ, lệch `F0 ≤ 30%`, `|ΔCV_F0| ≤ 0,12`, bước nhảy `>25 Hz ≤ 18%`, điểm `≥ 0,65` | Bắt buộc tính thật (không khởi tạo pass mặc định); đổi ref hoặc seed. |
+| **G4 · Ngữ điệu** | YIN `65–400 Hz` hợp lệ, lệch `F0 ≤ 30%`, `|ΔCV_F0| ≤ 0,12`, bước nhảy tăng thêm `jump_excess = max(0, synth_jumps - ref_jumps) ≤ 18%`, điểm `≥ 0,65` | Bắt buộc tính thật (không khởi tạo pass mặc định); đổi ref hoặc seed. |
 
 ### Giai đoạn 2 — Chạy trên Google Colab GPU (Sinh & Chấm 4 cổng)
 - [ ] **Bước 4 (Colab · Stage A). Đo lại 4/4 toàn bộ Clean cũ còn khớp** (605 F5, 610 OmniVoice, 220 VieNeu) bằng bộ chấm mới. Chia thành 3 nhóm: `đạt 4/4` (giữ lại), `cần sinh lại` và `không đủ điều kiện`.
 - [ ] **Bước 5 (Colab · Stage B0). Thử cấu hình trên nhóm kiểm thử nhỏ** (12 người Train × 10 câu cho F5 & OmniVoice; VieNeu khóa cố định `temperature=0,60, top-k=25, top-p=0,90` trừ khi có nhóm thử tách hoàn toàn khỏi Train/Dev/Test/P4). Kiểm tra OmniVoice 16 bước vs 32 bước (`guidance=2,0`) và chất lượng ref.
 - [ ] **Bước 6 (Colab · Stage B1–B3). Sinh không giới hạn theo từng TTS + Retry tối đa 3 lượt.**
-  - Chạy lần lượt: `Stage B1: F5-TTS (Train)` → `Stage B2: OmniVoice CFM (Train)` → `Stage B3: VieNeu-TTS v3 Turbo (Test Unseen)` (và bổ sung cặp F5/OmniVoice trên Test nếu cần đối chiếu chéo, ghi tách riêng khỏi Train).
+  - Chạy lần lượt: `Stage B1: F5-TTS (Train)` → `Stage B2: OmniVoice CFM (Train)` → `Stage B3: VieNeu-TTS v3 Turbo (Test Unseen)` (và bổ sung cặp F5/OmniVoice trên Test nếu cần đối chiếu chéo, ghi tách riêng khỏi Train). Danh sách cặp Train sắp luân phiên theo người nói (`pairs_train_rr.csv`, round-robin 54 speaker) để phủ đều toàn bộ tập người nói ngay từ những lô đầu tiên.
   - Mỗi cặp thử tối đa 3 lượt theo lịch cố định (lượt đầu + seed dự phòng `200`, `300`, đổi ref dự phòng khi trượt G2/G4). Chấm đủ 4 cổng từng lượt, giữ bản đầu tiên đạt 4/4. Không dùng điểm SSL-AASIST để chọn clone.
   - Tự động lưu WAV + `progress_<tts>.jsonl` lên Google Drive sau mỗi lô để nối tiếp an toàn giữa các phiên Colab.
 

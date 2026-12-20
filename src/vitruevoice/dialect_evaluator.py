@@ -102,8 +102,8 @@ def evaluate_prosodic_consistency(
     # Chuẩn đạt: điểm số >= 0.65 và độ lệch cao độ cơ bản <= 30%
     match = (score >= 0.65) and (f0_rel_diff <= 0.30)
     if strict:
-        # Siết chặt đầy đủ ngưỡng đặc tả: |ΔCV_F0| <= 0.12 và tỷ lệ nhảy >25 Hz <= 0.18
-        match = match and (cv_diff <= 0.12) and (synth_jumps <= 0.18)
+        # Siết chặt đầy đủ ngưỡng đặc tả: |ΔCV_F0| <= 0.12 và bước nhảy tăng thêm so với ref <= 0.18
+        match = match and (cv_diff <= 0.12) and (jump_excess <= 0.18)
     drift = not match
 
     return round(score, 4), match, drift
