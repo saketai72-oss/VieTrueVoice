@@ -69,7 +69,7 @@ window.VTV_MAP_DATA = {
       "level": "Trung bình",
       "intuition": "AAC-LC dùng biến đổi MDCT (48 kHz mono ~76 kbps cho file đính kèm); Opus dùng lai SILK+CELT (24 kbps cho voice note). Cả hai nén có mất mát nhưng giữ băng thông rộng hơn 8 kHz.",
       "formula": "Profile A: aac_zalo_76k • Profile B: opus_zalo_24k",
-      "where_in_vtv": "data/manifests_zalo/ ghép cặp theo base_utt bảo toàn split. Trên Test v0.9.4: AAC 5,79% EER, Opus 6,02% EER."
+      "where_in_vtv": "data/manifests_zalo/ ghép cặp theo base_utt bảo toàn split. Trên test_v095_expanded (v1.0 B_ce): AAC-LC 76k 13,81% EER, Opus 24k 12,53% EER (v0.9.4 cùng tập: worst codec AAC 22,20%)."
     },
     {
       "topic": "Codec & Kênh thoại",
@@ -101,7 +101,7 @@ window.VTV_MAP_DATA = {
       "level": "Nâng cao",
       "intuition": "Cả hai học một trường vận tốc biến nhiễu trắng thành biểu diễn âm thanh mượt theo phương trình vi phân (ODE), tạo giọng tự nhiên và ít răng cưa hơn kiểu cũ. Vocos tái tạo waveform nhanh.",
       "formula": "dx/dt = v_θ(x_t, t | ref, text)",
-      "where_in_vtv": "Trong v0.9.4, F5-TTS và OmniVoice CFM là hai bộ sinh Seen (Train/Dev). Ở V7 trước đó, OmniVoice từng là Unseen và đạt 14,67% EER."
+      "where_in_vtv": "Trong v1.0 (cũng như v0.9.4), F5-TTS và OmniVoice CFM là hai bộ sinh Seen (Train/Dev). Ở V7 trước đó, OmniVoice từng là Unseen và đạt 14,67% EER."
     },
     {
       "topic": "Bài toán & TTS",
@@ -173,7 +173,7 @@ window.VTV_MAP_DATA = {
       "level": "Nâng cao",
       "intuition": "AM-Softmax thêm biên góc m đẩy hai lớp thật–giả tách xa hơn. Layer-Wise Grafting trộn trọng số tầng dưới/trên khác nhau; head_blend nội suy giữa bản full và bản chỉ tinh chỉnh đầu.",
       "formula": "head_blend_a0.75 = 0,25·Run2_P2 + 0,75·P2_HeadOnly",
-      "where_in_vtv": "Chiến lược tạo checkpoint phát hành out/v0.9.4/best_model.pt cân bằng đồng thời giọng trầm SPK_0001, 5 SPK và Test Seen 15.980 mẫu."
+      "where_in_vtv": "Checkpoint phát hành v1.0 là out/v095_expanded/B_ce/best_model.pt (Dynamic Weighted CE, 2 pha, không dùng head_blend). head_blend_a0.75 chỉ là kỹ thuật tạo baseline v0.9.4 (out/v0.9.4/best_model.pt)."
     },
     {
       "topic": "Mô hình & Huấn luyện",
@@ -189,7 +189,7 @@ window.VTV_MAP_DATA = {
       "level": "Cơ bản",
       "intuition": "APCER/FNR: bỏ sót giọng giả (nguy hiểm tài chính). BPCER/FPR: báo nhầm người thật (khó chịu UX). EER: điểm mà hai tỷ lệ lỗi bằng nhau khi quét ngưỡng θ. minDCF tính chi phí có trọng số.",
       "formula": "EER: FAR(θ*) = FRR(θ*)",
-      "where_in_vtv": "src/evaluation/metrics.py. Mục tiêu đề tài: In-domain EER ≤ 8% (đạt 5,62%); Unseen H2 EER ≤ 15% (P2 đạt 11,85%)."
+      "where_in_vtv": "src/evaluation/metrics.py. Mục tiêu đề tài: In-domain EER ≤ 8% (v1.0 B_ce đạt 5,32% trên Dev và 7,28% trên test_v094_common_disjoint); Unseen H2 EER ≤ 15% (đạt 11,29% trên VieNeu test_v095_expanded)."
     },
     {
       "topic": "Chỉ số & Hiệu chuẩn",
@@ -197,7 +197,7 @@ window.VTV_MAP_DATA = {
       "level": "Trung bình",
       "intuition": "Raw logit của AM-Softmax có biên độ rất lớn (±30 đến ±50). Nếu dùng sigmoid thường, mọi điểm đều bão hòa 99,9%. Chia cho nhiệt độ T giúp xác suất phản ánh đúng độ chắc chắn thực tế.",
       "formula": "P(bona|s) = 1 / (1 + exp(-(s - θ) / T)),  T = 6,0",
-      "where_in_vtv": "src/app/decision.py: T=6,0 tối ưu Balanced-NLL trên Dev (N=12.405), kẹp [0,1%; 99,9%], cảnh báo BORDERLINE khi |s - θ| ≤ 8,0."
+      "where_in_vtv": "src/app/decision.py: T=6,0 tối ưu Balanced-NLL trên Dev v0.9.4 (N=12.405), giữ nguyên cho v1.0 (chưa fit lại cho B_ce), kẹp [0,1%; 99,9%], cảnh báo BORDERLINE khi |s - θ| ≤ 8,0."
     },
     {
       "topic": "Chỉ số & Hiệu chuẩn",
@@ -306,7 +306,7 @@ window.VTV_MAP_DATA = {
       "feature": "Thu thập & ẩn danh 5 tình nguyện viên SPK_0003–0007",
       "phase": "W3–W4",
       "status": "Đã có",
-      "note": "84 câu thật độc bản × 5 codec = 420 clips; SPK_0001 (175 dòng) đưa vào Train v0.9.4."
+      "note": "84 câu thật độc bản × 5 codec = 420 clips; SPK_0001 (175 dòng) đưa vào Train (v0.9.4 và v1.0)."
     },
     {
       "mcode": "MOD-DATA",
@@ -321,10 +321,10 @@ window.VTV_MAP_DATA = {
       "mcode": "MOD-DATA",
       "module": "Sinh dữ liệu & Lọc 4 cổng",
       "group": "Dữ liệu",
-      "feature": "Sinh mẫu giả F5-TTS & OmniVoice CFM đối xứng (6.445 WAV)",
-      "phase": "v0.9.4",
+      "feature": "Sinh mẫu giả F5-TTS, OmniVoice CFM & VieNeu 4/4 cổng (v0.9.4: 6.445 WAV đối xứng; v1.0: 14.932 bản Clean)",
+      "phase": "v0.9.4–v1.0",
       "status": "Đã có",
-      "note": "Train 54.400 / Dev 12.405 / Test 15.980 dòng; đồng bộ Voice_Final 103.189 files."
+      "note": "v1.0: Train 98.918 (Method B cap 300/TTS) / Dev 11.401 / Test 24.840 dòng, 14.932 bản Clean 4/4 → 74.660 dòng 5 kênh. (v0.9.4 cũ: Train 54.400 / Dev 12.405 / Test 15.980.)"
     },
     {
       "mcode": "MOD-DATA",
@@ -403,7 +403,7 @@ window.VTV_MAP_DATA = {
       "module": "Tiền xử lý & Kênh thoại",
       "group": "Tín hiệu",
       "feature": "Đa cửa sổ trượt & Consensus Asymmetric Veto",
-      "phase": "v0.4.3–v0.9.4",
+      "phase": "v0.4.3–v1.0",
       "status": "Đã có",
       "note": "Tối đa 5 cửa sổ 4s/bước 1s, batch 1 forward pass."
     },
@@ -421,7 +421,7 @@ window.VTV_MAP_DATA = {
       "module": "Kiến trúc mô hình",
       "group": "Mô hình",
       "feature": "SSL-AASIST (Wav2Vec2-VN + HS-GAL) & nạp offline meta device",
-      "phase": "W5–v0.9.4",
+      "phase": "W5–v1.0",
       "status": "Đã có",
       "note": "wav2vec2_vn_config.json 2,17 KB loại bỏ hoàn toàn việc tải 1,44 GB."
     },
@@ -441,7 +441,7 @@ window.VTV_MAP_DATA = {
       "feature": "Huấn luyện 2 pha + AM-Softmax + head_blend_a0.75",
       "phase": "v0.9.4",
       "status": "Đã có",
-      "note": "Checkpoint phát hành out/v0.9.4/best_model.pt."
+      "note": "Baseline v0.9.4: out/v0.9.4/best_model.pt. Checkpoint phát hành v1.0: out/v095_expanded/B_ce/best_model.pt (Dynamic Weighted CE, Dev EER 5,32%)."
     },
     {
       "mcode": "MOD-TRN",
@@ -466,9 +466,9 @@ window.VTV_MAP_DATA = {
       "module": "Đánh giá & Đối chứng",
       "group": "Đánh giá",
       "feature": "Đối chứng H1 (nén kênh), H2 (Unseen TTS) & Bootstrap CI",
-      "phase": "W5–v0.9.4",
+      "phase": "W5–v1.0",
       "status": "Đã có",
-      "note": "H1 PASS nội bộ (+40,46% / +47,55%); P2 VieNeu Unseen EER 11,85%."
+      "note": "H1 PASS nội bộ (+40,46% / +47,55%); v1.0 B_ce: Unseen VieNeu EER 11,29% (v0.9.4: 18,93% trên cùng bộ mở rộng, 11,85% trên P2 cũ)."
     },
     {
       "mcode": "MOD-EVAL",
@@ -493,7 +493,7 @@ window.VTV_MAP_DATA = {
       "module": "API, Forensics & WebGL UI",
       "group": "Ứng dụng",
       "feature": "POST /api/v1/predict + log ẩn danh SHA-256",
-      "phase": "W6–v0.9.4",
+      "phase": "W6–v1.0",
       "status": "Đã có",
       "note": "Tuân thủ Zero-Persistence & Luật 91/2025/QH15."
     },
@@ -502,16 +502,16 @@ window.VTV_MAP_DATA = {
       "module": "API, Forensics & WebGL UI",
       "group": "Ứng dụng",
       "feature": "Hiệu chuẩn xác suất Temperature Scaling (T=6,0) & Borderline",
-      "phase": "v0.9.4",
+      "phase": "v0.9.4–v1.0",
       "status": "Đã có",
-      "note": "Cảnh báo hổ phách khi |s - θ| ≤ 8,0."
+      "note": "Cảnh báo hổ phách khi |s - θ| ≤ 8,0. Bản live v1.0 dùng θ = −11,5357 (khóa trên Dev)."
     },
     {
       "mcode": "MOD-APP",
       "module": "API, Forensics & WebGL UI",
       "group": "Ứng dụng",
       "feature": "WebGL UI công khai chỉ hiện CASE 01–02 & Tab Kiểm định",
-      "phase": "v0.9.4",
+      "phase": "v0.9.4–v1.0",
       "status": "Đã có",
       "note": "Ẩn CASE 03 & Tab Clone; /api/v1/clone-and-audit trả HTTP 403."
     },
@@ -529,7 +529,7 @@ window.VTV_MAP_DATA = {
       "module": "Telegram Bot",
       "group": "Ứng dụng",
       "feature": "Phân tích voice note kèm micro-dither RFC 3389 (σ=0,0012)",
-      "phase": "v0.9.4",
+      "phase": "v0.9.4–v1.0",
       "status": "Đã có",
       "note": "Cải thiện pass rate mic điện thoại; hỗ trợ cả polling & webhook."
     },
@@ -657,7 +657,7 @@ window.VTV_MAP_DATA = {
     {
       "cat": "Nền tảng",
       "q": "Tại sao không dùng độ chính xác (Accuracy) làm chỉ số chính mà dùng EER?",
-      "a": "Vì dữ liệu mất cân bằng nặng (trong Test v0.9.4 có 13.735 giọng thật nhưng chỉ 2.245 giọng giả). Nếu mô hình luôn đoán 'thật', Accuracy vẫn đạt 86% dù bỏ sót 100% lừa đảo! EER không phụ thuộc ngưỡng chọn sẵn và cân bằng trực tiếp lỗi bỏ sót giả (APCER/FNR) với lỗi báo nhầm thật (BPCER/FPR)."
+      "a": "Vì dữ liệu mất cân bằng nặng (trong Test Seen v0.9.4 có 13.735 giọng thật nhưng chỉ 2.245 giọng giả; trên test_v095_expanded của v1.0 là 13.735 thật / 11.105 giả). Nếu mô hình luôn đoán 'thật', Accuracy vẫn đạt 86% (v0.9.4) hoặc 55,3% (v1.0) dù bỏ sót 100% lừa đảo! EER không phụ thuộc ngưỡng chọn sẵn và cân bằng trực tiếp lỗi bỏ sót giả (APCER/FNR) với lỗi báo nhầm thật (BPCER/FPR)."
     },
     {
       "cat": "Nền tảng",
@@ -865,7 +865,7 @@ window.VTV_MAP_DATA = {
     ],
     [
       "Seen / Unseen TTS",
-      "Seen: bộ sinh đã có trong Train/Dev (F5, OmniVoice ở v0.9.4). Unseen: chưa từng gặp (VieNeu ở v0.9.4)."
+      "Seen: bộ sinh đã có trong Train/Dev (F5, OmniVoice ở v0.9.4 và v1.0). Unseen: chưa từng gặp (VieNeu ở v0.9.4 và v1.0)."
     ],
     [
       "base_utt",
@@ -911,7 +911,7 @@ window.VTV_MAP_DATA = {
     ],
     [
       "SF-04",
-      "Phân loại Seen/Unseen theo phiên bản: v0.9.4 (Seen: F5, OmniVoice | Unseen: VieNeu); loại Kokoro."
+      "Phân loại Seen/Unseen theo phiên bản: v0.9.4 và v1.0 (Seen: F5, OmniVoice | Unseen: VieNeu); loại Kokoro."
     ],
     [
       "SF-05",
@@ -931,7 +931,7 @@ window.VTV_MAP_DATA = {
     ],
     [
       "SF-09",
-      "Cô lập 5 tình nguyện viên SPK_0003–0007 khỏi Train/Dev; SPK_0001 ở Train v0.9.4."
+      "Cô lập 5 tình nguyện viên SPK_0003–0007 khỏi Train/Dev; SPK_0001 ở Train (v0.9.4 và v1.0)."
     ],
     [
       "SF-10",

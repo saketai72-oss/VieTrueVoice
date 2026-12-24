@@ -253,7 +253,7 @@
       </div>
 
       <div class="flow">
-        <h3>3.3 Huấn luyện 2 pha &amp; tạo checkpoint phát hành v0.9.4</h3>
+        <h3>3.3 Huấn luyện 2 pha &amp; tạo checkpoint phát hành v1.0 (B_ce)</h3>
         <figure>
           <div class="scroll">
             <svg viewBox="0 0 980 155" role="img" aria-label="Quy trình huấn luyện 2 pha và hiệu chuẩn đầu phân loại">
@@ -265,11 +265,11 @@
                   <rect x="840" y="34" width="128" height="58" stroke="oklch(0.45 0.12 150)" stroke-width="2"/>
                 </g>
                 <g text-anchor="middle">
-                  <text x="96" y="59" font-weight="600">Train V8 (54.400)</text><text x="96" y="76" font-size="10.5">F5 + OmniVoice + Codec</text>
-                  <text x="303" y="59" font-weight="600">Pha 1 · Warm-up</text><text x="303" y="76" font-size="10.5">Freeze SSL • lr=1e-4</text>
-                  <text x="524" y="59" font-weight="600">Pha 2 · Joint FT</text><text x="524" y="76" font-size="10.5">lr_ssl=1e-6 • lr_head=1e-5</text>
-                  <text x="731" y="59" font-weight="600">head_blend_a0.75</text><text x="731" y="76" font-size="10.5">0,25·Run2 + 0,75·Head</text>
-                  <text x="904" y="59" font-weight="600">v0.9.4</text><text x="904" y="76" font-size="10.5">EER 5,62% Seen</text>
+                  <text x="96" y="59" font-weight="600">Train v1.0 (98.918)</text><text x="96" y="76" font-size="10.5">F5 + OmniVoice • 5 codec</text>
+                  <text x="303" y="59" font-weight="600">Pha 1 · Warm-up</text><text x="303" y="76" font-size="10.5">Freeze SSL • lr=1e-4 • 2 epoch</text>
+                  <text x="524" y="59" font-weight="600">Pha 2 · Joint FT</text><text x="524" y="76" font-size="10.5">lr_ssl=1e-6 • lr_head=1e-5 • ≤5 epoch</text>
+                  <text x="731" y="59" font-weight="600">Dynamic Weighted CE</text><text x="731" y="76" font-size="10.5">w = [0,473; 0,527]</text>
+                  <text x="904" y="59" font-weight="600">v1.0 B_ce</text><text x="904" y="76" font-size="10.5">Dev EER 5,32%</text>
                 </g>
                 <g fill="none" stroke="currentColor">
                   <line x1="180" y1="63" x2="206" y2="63" marker-end="url(#arr3)"/>
@@ -277,7 +277,7 @@
                   <line x1="622" y1="63" x2="648" y2="63" marker-end="url(#arr3)"/>
                   <line x1="812" y1="63" x2="838" y2="63" marker-end="url(#arr3)"/>
                 </g>
-                <text x="12" y="128" font-size="11" opacity=".8">Loss: Dynamic Weighted CE w_c = N/(2·N_c) hoặc AM-Softmax (am_s=30, am_m=0,20). Không dùng chung WeightedRandomSampler.</text>
+                <text x="12" y="128" font-size="11" opacity=".8">Loss v1.0: Dynamic Weighted CE w_c = N/(2·N_c) (B_ce). AM-Softmax (am_s=30) chỉ dùng đối chứng Ablation. Không dùng chung WeightedRandomSampler.</text>
               </g>
             </svg>
           </div>
