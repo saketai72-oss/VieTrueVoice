@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.run_vps import DEFAULT_CHECKPOINT_SHA256, _sha256_file  # noqa: E402
 
-DEFAULT_CHECKPOINT_LOCAL = ROOT / "out" / "v0.9.4" / "best_model.pt"
+DEFAULT_CHECKPOINT_LOCAL = ROOT / "out" / "v095_expanded" / "B_ce" / "best_model.pt"
 DEFAULT_SAMPLES_DIR = ROOT / "src" / "app" / "static" / "samples"
 EXCLUDED_DIR_NAMES = {"__pycache__", ".git", ".pytest_cache", ".mypy_cache"}
 EXCLUDED_FILE_SUFFIXES = (".pyc", ".pyo", ".pt", ".pth", ".ckpt", ".wav", ".mp3", ".m4a", ".ogg", ".opus")
@@ -55,7 +55,7 @@ def render_model_card(model_repo: str) -> str:
         "- ssl-aasist\n"
         "---\n\n"
         f"# {model_repo} (Private)\n\n"
-        "Official `VieTrueVoice v0.9.4` SSL-AASIST checkpoint (`head_blend_a0.75`) for Vietnamese telephony anti-spoofing.\n\n"
+        "Official `VieTrueVoice v1.0.0` (`B_ce`) SSL-AASIST checkpoint for Vietnamese telephony anti-spoofing.\n\n"
         f"- Expected SHA-256 (`best_model.pt`): `{DEFAULT_CHECKPOINT_SHA256}`\n"
     )
 
@@ -132,7 +132,7 @@ def _resolve_hf_user(explicit_user: str, api: Any) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Stage and deploy VieTrueVoice to Private HF Hub + HF Spaces Docker.")
     parser.add_argument("--hf-user", default="", help="Hugging Face username (auto-detected via whoami if omitted)")
-    parser.add_argument("--model-repo", default="", help="Private model repo ID (default: <hf-user>/vietruevoice-v0.9.4)")
+    parser.add_argument("--model-repo", default="", help="Private model repo ID (default: <hf-user>/vietruevoice-v1.0.0)")
     parser.add_argument("--space-repo", default="", help="Public Space repo ID (default: <hf-user>/vietruevoice-api)")
     parser.add_argument("--cors-origins", default="*", help="Comma-separated VTV_CORS_ORIGINS for the HF Space")
     parser.add_argument("--upload-model", action="store_true", help="Upload best_model.pt (+ demo samples) to Private Model Hub")
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.dry_run:
         hf_user = args.hf_user.strip() or "demo"
-        model_repo = args.model_repo.strip() or f"{hf_user}/vietruevoice-v0.9.4"
+        model_repo = args.model_repo.strip() or f"{hf_user}/vietruevoice-v1.0.0"
         space_repo = args.space_repo.strip() or f"{hf_user}/vietruevoice-api"
 
         if DEFAULT_CHECKPOINT_LOCAL.is_file():
@@ -172,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
 
     api = HfApi()
     hf_user = _resolve_hf_user(args.hf_user, api)
-    model_repo = args.model_repo.strip() or f"{hf_user}/vietruevoice-v0.9.4"
+    model_repo = args.model_repo.strip() or f"{hf_user}/vietruevoice-v1.0.0"
     space_repo = args.space_repo.strip() or f"{hf_user}/vietruevoice-api"
 
     if args.upload_model:
@@ -187,14 +187,14 @@ def main(argv: list[str] | None = None) -> int:
                 path_in_repo="README.md",
                 repo_id=model_repo,
                 repo_type="model",
-                commit_message="[AI] docs: add private model card for v0.9.4",
+                commit_message="[AI] docs: add private model card for v1.0.0 (B_ce)",
             )
         api.upload_file(
             path_or_fileobj=str(DEFAULT_CHECKPOINT_LOCAL),
             path_in_repo="best_model.pt",
             repo_id=model_repo,
             repo_type="model",
-            commit_message="[AI] release: upload VieTrueVoice v0.9.4 best_model.pt",
+            commit_message="[AI] release: upload VieTrueVoice v1.0.0 (B_ce) best_model.pt",
         )
         if not args.skip_demo_samples and DEFAULT_SAMPLES_DIR.is_dir():
             for wav_path in sorted(DEFAULT_SAMPLES_DIR.glob("*.wav")):
@@ -217,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
                 folder_path=str(bundle_dir),
                 repo_id=space_repo,
                 repo_type="space",
-                commit_message="[AI] deploy: sync Docker runtime bundle for VieTrueVoice v0.9.4",
+                commit_message="[AI] deploy: sync Docker runtime bundle for VieTrueVoice v1.0.0",
                 delete_patterns="*",
             )
 

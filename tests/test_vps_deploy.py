@@ -273,3 +273,39 @@ def test_hf_spaces_dockerfile_and_stage_bundle(tmp_path):
         assert not low.endswith((".pt", ".pth", ".ckpt", ".wav", ".pyc", ".pyo")), f"Forbidden staged file: {rel}"
         assert "__pycache__" not in low
         assert not low.startswith(("data/", "out/", ".env"))
+
+
+def test_modal_deploy_and_telegram_webhook_artifacts():
+    """deploy/modal_app.py syntax and config match requirements, and webhook payload rejects non-HTTPS URLs."""
+    import ast
+    from scripts.setup_telegram_webhook import build_webhook_payload
+
+    modal_path = ROOT / "deploy" / "modal_app.py"
+    assert modal_path.is_file()
+    modal_txt = modal_path.read_text(encoding="utf-8")
+    ast.parse(modal_txt)
+
+    for required in (
+        "taihugging/vietruevoice-v1.0.0",
+        "VTV_ENABLE_LIVE_CLONE",
+        "VTV_TELEGRAM_WEBHOOK",
+        "modal.Volume",
+        "modal.Secret",
+        "scaledown_window",
+        "memory=3072",
+        "**/*.wav",
+        "**/*.pt",
+    ):
+        assert required in modal_txt, f"Missing {required!r} in deploy/modal_app.py"
+
+    payload = build_webhook_payload(
+        "https://demo--vietruevoice-api-fastapi-app.modal.run/api/v1/telegram/webhook",
+        secret_token="sec_123",
+    )
+    assert payload["url"].startswith("https://")
+    assert payload["secret_token"] == "sec_123"
+    assert payload["allowed_updates"] == ["message"]
+    assert payload["drop_pending_updates"] is True
+
+    with pytest.raises(ValueError, match="https://"):
+        build_webhook_payload("http://insecure.example/webhook")

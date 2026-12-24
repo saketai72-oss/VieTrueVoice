@@ -39,7 +39,7 @@ SUPPORTED_TYPES = {
     "audio/opus", "audio/x-m4a", "audio/m4a",
     "audio/flac", "audio/webm",
 }
-APP_VERSION = "0.9.4"
+APP_VERSION = "1.0.0"
 TARGET_SAMPLE_RATE = 16000
 TARGET_SAMPLE_COUNT = 64000  # 4.0s at 16kHz
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -69,6 +69,13 @@ def _resolve_enable_live_clone(explicit: bool | None) -> bool:
     if explicit is not None:
         return bool(explicit)
     raw = os.environ.get("VTV_ENABLE_LIVE_CLONE", "false").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _resolve_enable_telegram_webhook(explicit: bool | None) -> bool:
+    if explicit is not None:
+        return bool(explicit)
+    raw = os.environ.get("VTV_TELEGRAM_WEBHOOK", "false").strip().lower()
     return raw in {"1", "true", "yes", "on"}
 
 
@@ -287,6 +294,8 @@ def _default_model_loader(checkpoint_path: Path | str, device: str) -> Any:
 
 
 _CHECKPOINT_CANDIDATES = (
+    Path("out/v1.0.0/best_model.pt"),
+    Path("out/v095_expanded/B_ce/best_model.pt"),
     Path("out/v0.9.4/best_model.pt"),
     Path("out/zalo_b_zalo_v8_inverted/best_model.pt"),
     Path("out/zalo_b_zalo_v8_inverted_no_spk1/best_model.pt"),
@@ -341,6 +350,10 @@ def create_app(
     latency_log_path: Path | str = Path("benchmarks/latency_log.json"),
     model_loader: Callable[[Path | str, str], Any] | None = None,
     enable_live_clone: bool | None = None,
+    enable_telegram_webhook: bool | None = None,
+    telegram_token: str | None = None,
+    telegram_webhook_secret: str | None = None,
+    telegram_bot_factory: Callable[..., Any] | None = None,
 ) -> FastAPI:
     ckpt_path = Path(checkpoint_path)
     log_path = Path(latency_log_path)
@@ -756,6 +769,25 @@ def create_app(
             threshold=threshold,
         )
         app.include_router(zalo_router)
+
+        if _resolve_enable_telegram_webhook(enable_telegram_webhook):
+            tg_token = (
+                telegram_token if telegram_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")
+            ).strip()
+            if tg_token:
+                from src.app.bot import create_telegram_webhook_router
+
+                tg_router = create_telegram_webhook_router(
+                    token=tg_token,
+                    model=model,
+                    device=device,
+                    threshold=threshold,
+                    latency_log_path=log_path,
+                    webhook_secret=telegram_webhook_secret,
+                    bot_app_factory=telegram_bot_factory,
+                )
+                app.include_router(tg_router)
+                app.state.telegram_bot_enabled = True
 
     return app
 

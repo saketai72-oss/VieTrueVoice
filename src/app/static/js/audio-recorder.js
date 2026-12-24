@@ -1,5 +1,5 @@
 /**
- * VieTrueVoice v0.9.4 — Live Browser Microphone Recorder (16kHz Mono PCM WAV)
+ * VieTrueVoice v1.0.0 — Live Browser Microphone Recorder (16kHz Mono PCM WAV)
  * Requests raw un-gated microphone audio (echoCancellation/noiseSuppression/AGC OFF)
  * to preserve genuine acoustic room floor & harmonics for SSL-AASIST forensics.
  * Feeds real-time volume level into window.vieTrueVoice3D.setAudioLevel().

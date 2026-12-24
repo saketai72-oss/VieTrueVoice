@@ -54,7 +54,7 @@ def test_health_reports_loaded_model_and_device(client):
     assert payload["status"] == "ok"
     assert payload["model"]
     assert payload["device"] == "cpu"
-    assert payload["version"] == "0.9.4"
+    assert payload["version"] == "1.0.0"
 
 
 def test_favicon_and_logo_served(client):
@@ -323,3 +323,73 @@ def test_cors_origins_configured_and_health_reports_runtime_flags(tmp_path, monk
         blocked_resp = client.get("/health", headers={"Origin": "https://evil.example"})
         assert blocked_resp.status_code == 200
         assert "access-control-allow-origin" not in blocked_resp.headers
+
+
+def test_telegram_webhook_route_validates_secret_and_dispatches_update(tmp_path):
+    """Telegram webhook is disabled by default (404), enforces secret header (403), and initializes bot once."""
+    from telegram import Bot
+
+    default_app = create_app(
+        checkpoint_path=tmp_path / "stub-checkpoint.pt",
+        device="cpu",
+        latency_log_path=tmp_path / "latency_default.json",
+        model_loader=lambda checkpoint_path, device: StubModel(),
+    )
+    with TestClient(default_app) as default_client:
+        assert default_client.post("/api/v1/telegram/webhook", json={"update_id": 1}).status_code == 404
+
+    class StubBotApp:
+        def __init__(self):
+            self.bot = Bot(token="123456:TEST_TOKEN")
+            self.init_calls = 0
+            self.processed_updates = []
+
+        async def initialize(self):
+            self.init_calls += 1
+
+        async def process_update(self, update):
+            self.processed_updates.append(update.update_id)
+
+    stub_bot = StubBotApp()
+
+    def fake_factory(**_kwargs):
+        return stub_bot
+
+    webhook_app = create_app(
+        checkpoint_path=tmp_path / "stub-checkpoint.pt",
+        device="cpu",
+        latency_log_path=tmp_path / "latency_wh.json",
+        model_loader=lambda checkpoint_path, device: StubModel(),
+        enable_telegram_webhook=True,
+        telegram_token="123456:TEST_TOKEN",
+        telegram_webhook_secret="sec_abc",
+        telegram_bot_factory=fake_factory,
+    )
+
+    with TestClient(webhook_app) as client:
+        assert client.get("/health").json()["telegram_bot_enabled"] is True
+
+        no_hdr = client.post("/api/v1/telegram/webhook", json={"update_id": 10})
+        assert no_hdr.status_code == 403
+
+        bad_hdr = client.post(
+            "/api/v1/telegram/webhook",
+            json={"update_id": 10},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "wrong"},
+        )
+        assert bad_hdr.status_code == 403
+
+        r1 = client.post(
+            "/api/v1/telegram/webhook",
+            json={"update_id": 101},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "sec_abc"},
+        )
+        r2 = client.post(
+            "/api/v1/telegram/webhook",
+            json={"update_id": 102},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "sec_abc"},
+        )
+        assert r1.status_code == 200 and r1.json() == {"ok": True}
+        assert r2.status_code == 200 and r2.json() == {"ok": True}
+        assert stub_bot.init_calls == 1
+        assert stub_bot.processed_updates == [101, 102]

@@ -1,17 +1,17 @@
-# Bối Cảnh Agent — VieTrueVoice (v0.9.4) — cập nhật 2026-12-11
+# Bối Cảnh Agent — VieTrueVoice (v1.0.0) — cập nhật 2026-12-24
 
 > **Quy tắc Bắt buộc**: Đọc tệp này vào đầu mỗi phiên làm việc mà không cần người dùng nhắc.
 
 ## Thiết Lập Dự Án
 - **Tên dự án**: VieTrueVoice (Hệ thống phát hiện giọng nói giả tiếng Việt qua kênh thoại nén dựa trên học biểu diễn tự giám sát)
-- **Phiên bản**: 0.9.4 (Symmetric 6.445 OmniVoice_CFM Clone, 2-Run Retrain, Head-Calibration `head_blend_a0.75` & Clean Release Sync) — tuân thủ Semantic Versioning
+- **Phiên bản**: 1.0.0 (`B_ce`: Method B cap 300/TTS + Dynamic Weighted CE trên 14.932 bản Clean 4/4 / 74.660 dòng 5 kênh, đạt H2 ≤ 15%; Modal/Vercel/HF Hub đã đồng bộ `v1.0.0`) — tuân thủ Semantic Versioning
 - **Trạng thái**: Đang hoạt động (Active)
 - **Ngăn xếp công nghệ (Tech Stack)**: Python 3.12, PyTorch 2.6 (CUDA), torchaudio, librosa, soundfile, Transformers, FastAPI, Brutalist WebGL Forensics Web UI (Three.js, GSAP, Lenis, Canvas), Python-Telegram-Bot, pytest
 - **Điểm neo ngữ cảnh (Context Anchors)**: [PLAN.md](PLAN.md), [README.md](README.md), [howtorun.md](howtorun.md), [SPEC_deep-voice-generalization.md](docs/SPEC_deep-voice-generalization.md), [DESIGN.md](DESIGN.md)
 - **Xuất kết quả theo epoch**: Xem [hướng dẫn chạy](howtorun.md) và [quy ước đo huấn luyện](docs/LOGIC_models.md).
 - **Tiến độ thực nghiệm 11/12/2026**: Hoàn tất 3 seed toàn tập, 9 epoch và phép chấm chung với v0.9.4. Xem [kết quả đối chứng](docs/STANDARDS_api-benchmarks.md#v094-full-retraining) và [sổ đăng bạ báo cáo](docs/ARCH_documentation-governance.md).
 - **W10 (17/12/2026)**. [Tiến độ](PLAN.md) và [hồ sơ cục bộ](docs/ARCH_documentation-governance.md). Mốc hồ sơ và tag Git là hai trạng thái riêng. Không tự commit, gắn tag, push hoặc nộp LMS. Slide cập nhật ngày 18/12 theo [mẫu HUTECH](howtorun.md#trinh-chieu-w10).
-- **Kế hoạch sau W10 (v0.9.5 · 24/12/2026)**. Hoàn tất [mở trần 14.932 bản Clean 4/4 / 74.660 dòng 5 kênh](spoof-coverage-and-eval.md) và Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`). **Chốt ứng viên chính thức `v0.9.5` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`, Method B cap 300/TTS + Dynamic Weighted CE): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev_v095` **5,32%**, `p4_all_1545` **10,24%**. Xem [bảng đối chứng v0.9.5](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
+- **Release v1.0.0 (24/12/2026)**. Hoàn tất mở trần 14.932 bản Clean 4/4 / 74.660 dòng 5 kênh và Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`). **Chính thức phát hành `v1.0.0` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`, `SHA-256: 1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e`, HF Hub `taihugging/vietruevoice-v1.0.0`): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev_v095` **5,32%**, `p4_all_1545` **10,24%**. Xem [bảng đối chứng v0.9.5](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
 
 ## Thứ Tự Ưu Tiên Tài Liệu
 - Thư mục `docs/` là Nguồn Chân Lý Duy Nhất (Single Source of Truth - SSOT) về hành vi, kiến trúc và tiêu chuẩn thực thi.

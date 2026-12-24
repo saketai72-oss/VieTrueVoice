@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VieTrueVoice v0.9.4 - Hệ Thống Xác Thực Giọng Nói Tiếng Việt</title>
-  <meta name="description" content="Hệ thống phát hiện giọng nói giả tiếng Việt qua kênh thoại nén dựa trên học biểu diễn tự giám sát SSL-AASIST v0.9.4 &amp; Consensus Asymmetric Veto." />
+  <title>VieTrueVoice v1.0.0 - Hệ Thống Xác Thực Giọng Nói Tiếng Việt</title>
+  <meta name="description" content="Hệ thống phát hiện giọng nói giả tiếng Việt qua kênh thoại nén dựa trên học biểu diễn tự giám sát SSL-AASIST v1.0.0 &amp; Consensus Asymmetric Veto." />
   <meta name="theme-color" content="#0e0e10" />
 
   <!-- VieTrueVoice Custom Brand Logo & Multi-Resolution Favicons -->
@@ -70,7 +70,7 @@
         <img src="/static/assets/logo.svg" alt="VieTrueVoice" width="20" height="20" class="w-5 h-5 shrink-0" />
         VIETRUEVOICE // FORENSIC ENGINE
       </span>
-      <span class="font-mono text-xs tracking-[0.18em] text-on-surface-variant">CORE_v0.9.4 // SSL-AASIST</span>
+      <span class="font-mono text-xs tracking-[0.18em] text-on-surface-variant">CORE_v1.0.0 // SSL-AASIST</span>
     </div>
 
     <div class="my-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -93,7 +93,7 @@
       </div>
       <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-on-surface-variant/75 uppercase">
         <span>16KHZ • 64.000 MẪU • 5 SLIDING WINDOWS</span>
-        <span>HEAD_BLEND_A0.75 • TEST EER 5.63%</span>
+        <span>B_ce // WEIGHTED CE • TEST EER 5.32% DEV // 11.29% UNSEEN</span>
       </div>
     </div>
   </div>
@@ -124,13 +124,13 @@
           VIETRUEVOICE
         </span>
         <span class="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 border border-on-surface-variant/20 text-on-surface-variant tracking-widest">
-          v0.9.4
+          v1.0.0
         </span>
       </a>
 
       <div class="hidden lg:flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-on-surface-variant">
         <span class="w-1.5 h-1.5 rounded-full bg-primary-strong animate-pulse"></span>
-        <span id="vtv-health-pill">CORE_v0.9.4 // SSL-AASIST • θ=0.0</span>
+        <span id="vtv-health-pill">CORE_v1.0.0 // SSL-AASIST • θ=0.0</span>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
@@ -234,7 +234,7 @@
       <!-- Bottom Corner Telemetry -->
       <div class="relative z-10 max-w-[1480px] w-full mx-auto flex flex-wrap items-end justify-between gap-4 border-t border-on-surface-variant/15 pt-4 vtv-hero-reveal">
         <div class="font-mono text-[11px] tracking-[0.18em] uppercase text-on-surface-variant">
-          16KHZ / 64.000 MẪU • SSL-AASIST v0.9.4
+          16KHZ / 64.000 MẪU • SSL-AASIST v1.0.0
         </div>
         <button
           id="btn-scroll-down"
@@ -248,14 +248,14 @@
     </section>
 
     <!-- =====================================================================
-         5. SECTION 2 — CLIP-PATH CINEMA REVEAL + GIANT MARQUEE (REAL v0.9.4 DATA)
+         5. SECTION 2 — CLIP-PATH CINEMA REVEAL + GIANT MARQUEE (REAL v1.0.0 DATA)
          ===================================================================== -->
     <section id="cinema-section" class="relative min-h-screen flex flex-col justify-center pt-24 pb-16 overflow-hidden">
       <!-- Single Giant Background Marquee -->
       <div class="vtv-marquee-band absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 opacity-90" aria-hidden="true">
         <div class="vtv-marquee-track">
-          <span class="vtv-marquee-item">SSL-AASIST v0.9.4 // CONSENSUS ASYMMETRIC VETO // EER 5.63% // 5 CODECS // </span>
-          <span class="vtv-marquee-item">SSL-AASIST v0.9.4 // CONSENSUS ASYMMETRIC VETO // EER 5.63% // 5 CODECS // </span>
+          <span class="vtv-marquee-item">SSL-AASIST v1.0.0 // CONSENSUS ASYMMETRIC VETO // EER 5.32% DEV // 11.29% UNSEEN // 5 CODECS // </span>
+          <span class="vtv-marquee-item">SSL-AASIST v1.0.0 // CONSENSUS ASYMMETRIC VETO // EER 5.32% DEV // 11.29% UNSEEN // 5 CODECS // </span>
         </div>
       </div>
 
@@ -279,7 +279,7 @@
               </h2>
             </div>
             <div class="font-mono text-[11px] tracking-[0.16em] uppercase px-3 py-1.5 border border-primary/30 bg-primary/10 text-primary">
-              HEAD_BLEND_A0.75 // v0.9.4
+              B_ce // WEIGHTED CE // v1.0.0
             </div>
           </div>
 
@@ -330,7 +330,7 @@
                 <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
                   Kênh điện thoại PSTN/GSM cắt băng thông sắc nét tại ngưỡng
                   <strong class="text-tertiary">3,4 kHz</strong>, trong khi các bộ tổng hợp Vocoder/CFM để lại dấu vết tái tạo pha bất thường quanh vùng
-                  <strong class="text-secondary-soft">4,0 kHz</strong>. Kiến trúc SSL-AASIST <span class="font-mono text-on-surface">v0.9.4</span> khai thác biểu diễn Wav2Vec2 đa tầng trên 5 cửa sổ trượt để khóa chặt tín hiệu giả.
+                  <strong class="text-secondary-soft">4,0 kHz</strong>. Kiến trúc SSL-AASIST <span class="font-mono text-on-surface">v1.0.0</span> khai thác biểu diễn Wav2Vec2 đa tầng trên 5 cửa sổ trượt để khóa chặt tín hiệu giả.
                 </p>
               </div>
 
@@ -353,7 +353,7 @@
 
           <!-- Footer Telemetry Strip -->
           <div class="mt-8 pt-5 border-t border-on-surface-variant/15 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-on-surface-variant">
-            <span>HEAD_BLEND_A0.75 // 5 WINDOWS</span>
+            <span>B_ce // WEIGHTED CE // 5 WINDOWS</span>
             <span class="text-on-surface font-semibold">TEST EER // 5.63% (15.980 MẪU)</span>
           </div>
           </div>
@@ -377,7 +377,7 @@
           </div>
           <p class="max-w-md text-sm text-on-surface-variant leading-relaxed">
             Mọi tệp âm thanh và biểu đồ phổ dưới đây đều trích xuất trực tiếp từ tập nghiệm thu
-            <span class="font-mono text-on-surface">VieTrueVoice v0.9.4</span> — nghe thử hoặc quét trực tiếp qua API suy luận thực.
+            <span class="font-mono text-on-surface">VieTrueVoice v1.0.0</span> — nghe thử hoặc quét trực tiếp qua API suy luận thực.
           </p>
         </div>
 
@@ -459,7 +459,7 @@
                 <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
                   Cuộc gọi mạo danh cơ quan chức năng hoặc ngân hàng đi qua tổng đài di động băng hẹp
                   <span class="font-mono text-tertiary">AMR-NB 8kHz</span> cắt cụt toàn bộ dải phổ trên
-                  <span class="font-mono text-tertiary">3,4 kHz</span>. SSL-AASIST v0.9.4 vẫn bóc tách chính xác tín hiệu
+                  <span class="font-mono text-tertiary">3,4 kHz</span>. SSL-AASIST v1.0.0 vẫn bóc tách chính xác tín hiệu
                   <span class="font-mono text-on-surface">F5-TTS</span> với tỷ lệ chặn 98,49%.
                 </p>
 
@@ -576,7 +576,7 @@
     <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
       <div class="space-y-2 max-w-2xl">
         <p class="font-mono text-xs font-bold tracking-[0.22em] uppercase text-primary">
-          VieTrueVoice v0.9.4 // ZERO-PERSISTENCE ARCHITECTURE
+          VieTrueVoice v1.0.0 // ZERO-PERSISTENCE ARCHITECTURE
         </p>
         <p class="text-sm text-on-surface-variant leading-relaxed">
           Toàn bộ luồng âm thanh được giải mã và suy luận trực tiếp trên RAM (in-memory) và hủy tức thì sau khi trả kết quả.
@@ -631,7 +631,7 @@
             <div class="flex items-center gap-3">
               <img src="/static/assets/logo.svg" alt="VieTrueVoice Logo" width="24" height="24" class="w-6 h-6 shrink-0" />
               <span class="font-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-on-surface">
-                FORENSIC STUDIO // v0.9.4
+                FORENSIC STUDIO // v1.0.0
               </span>
               <span class="hidden md:inline-block font-mono text-[10px] tracking-[0.16em] text-on-surface-variant border border-on-surface-variant/20 px-2 py-0.5">
                 SSL-AASIST • IN-MEMORY ZERO-PERSISTENCE
@@ -819,7 +819,7 @@
           <!-- Loading / Error Banners -->
           <div id="predict-loading" class="hidden bg-surface-container-low border border-primary/40 p-5 space-y-3">
             <div class="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              <span id="predict-loading-text">ĐANG SUY LUẬN ĐA CỬA SỔ SSL-AASIST v0.9.4...</span>
+              <span id="predict-loading-text">ĐANG SUY LUẬN ĐA CỬA SỔ SSL-AASIST v1.0.0...</span>
               <span>POST /api/v1/predict</span>
             </div>
             <div class="vtv-scan-bar"></div>

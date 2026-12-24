@@ -17,7 +17,7 @@ COPY src/ /app/src/
 COPY scripts/run_vps.py /app/scripts/run_vps.py
 
 RUN groupadd -r appuser && useradd -r -g appuser appuser \
-    && mkdir -p /app/benchmarks /app/out/v0.9.4 /home/appuser/.cache/huggingface \
+    && mkdir -p /app/benchmarks /app/out/v1.0.0 /home/appuser/.cache/huggingface \
     && chown -R appuser:appuser /app /home/appuser
 
 USER appuser

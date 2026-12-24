@@ -1,13 +1,17 @@
 """Telegram bot for VieTrueVoice anti-spoofing voice verification."""
 
 from __future__ import annotations
+import asyncio
 import hashlib
+import hmac
 import inspect
 import io
+import os
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from fastapi import APIRouter, HTTPException, Request
 import numpy as np
 import torch
 from telegram import Update
@@ -228,6 +232,62 @@ def build_bot_app(
 
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, _on_voice))
     return app
+
+
+def create_telegram_webhook_router(
+    token: str,
+    model: Any,
+    device: str = "cpu",
+    threshold: float = 0.0,
+    latency_log_path: Path | str | None = Path("benchmarks/latency_log.json"),
+    webhook_secret: str | None = None,
+    bot_app_factory: Callable[..., Any] | None = None,
+) -> APIRouter:
+    """Create FastAPI webhook router dispatching Telegram updates to a shared model instance."""
+    factory = bot_app_factory or build_bot_app
+    bot_app = factory(
+        token=token,
+        model=model,
+        device=device,
+        threshold=threshold,
+        latency_log_path=latency_log_path,
+    )
+    expected_secret = (
+        webhook_secret if webhook_secret is not None else os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+    ).strip()
+
+    router = APIRouter(prefix="/api/v1/telegram", tags=["telegram"])
+    init_lock = asyncio.Lock()
+    initialized = False
+
+    @router.post("/webhook")
+    async def telegram_webhook(request: Request) -> dict[str, bool]:
+        nonlocal initialized
+        if expected_secret:
+            provided = request.headers.get("x-telegram-bot-api-secret-token", "")
+            if not hmac.compare_digest(provided, expected_secret):
+                raise HTTPException(status_code=403, detail="Invalid Telegram webhook secret")
+
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail="Invalid Telegram update payload") from exc
+
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Invalid Telegram update payload")
+
+        if not initialized:
+            async with init_lock:
+                if not initialized:
+                    await bot_app.initialize()
+                    initialized = True
+
+        update = Update.de_json(payload, bot_app.bot)
+        if update is not None:
+            await bot_app.process_update(update)
+        return {"ok": True}
+
+    return router
 
 
 def main() -> None:

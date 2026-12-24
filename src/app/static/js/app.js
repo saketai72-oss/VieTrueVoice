@@ -1,5 +1,5 @@
 /**
- * VieTrueVoice v0.9.4 — Main Forensic Editorial & Studio Application Controller
+ * VieTrueVoice v1.0.0 — Main Forensic Editorial & Studio Application Controller
  * Connects:
  *   - Cinematic Preloader (00 -> 100 wipe)
  *   - Lenis Smooth Scroll + GSAP ScrollTrigger (Clip-Path Cinema Reveal + Sticky Cards)
@@ -815,7 +815,7 @@
   async function submitPredictFile(file, existingObjectUrl) {
     if (!file || state.isBusyPredict) return;
     showPredictError('');
-    setPredictLoading(true, 'ĐANG GIẢI MÃ IN-MEMORY & QUÉT ĐA CỬA SỔ SSL-AASIST v0.9.4...');
+    setPredictLoading(true, 'ĐANG GIẢI MÃ IN-MEMORY & QUÉT ĐA CỬA SỔ SSL-AASIST v1.0.0...');
 
     if (state.lastPredictObjectUrl && state.lastPredictObjectUrl !== existingObjectUrl) {
       try { URL.revokeObjectURL(state.lastPredictObjectUrl); } catch (_e) { /* ignore */ }
@@ -827,7 +827,7 @@
     if (API_BASE) {
       coldStartTimer = window.setTimeout(function () {
         if (state.isBusyPredict) {
-          setPredictLoading(true, 'ĐANG ĐÁNH THỨC ENGINE TRÊN HUGGING FACE SPACES (15–30 GIÂY LẦN ĐẦU)...');
+          setPredictLoading(true, 'ĐANG KHỞI ĐỘNG ENGINE SUY LUẬN (5–20 GIÂY LẦN ĐẦU)...');
         }
       }, 4000);
     }
@@ -1420,7 +1420,7 @@
         const h = await r.json();
         healthOk = true;
         if (pill) {
-          const ver = h.version || '0.9.4';
+          const ver = h.version || '1.0.0';
           const dev = (h.device || 'CPU').toUpperCase();
           pill.textContent = 'CORE_v' + ver + ' // ' + dev + ' • θ=' + Number(h.threshold || 0).toFixed(1);
         }
@@ -1429,7 +1429,7 @@
 
     if (!healthOk && API_BASE) {
       if (pill) {
-        pill.textContent = 'CORE_v0.9.4 // ĐANG KHỞI ĐỘNG ENGINE...';
+        pill.textContent = 'CORE_v1.0.0 // ĐANG KHỞI ĐỘNG ENGINE...';
       }
       if (!isRetry) {
         window.setTimeout(function () {

@@ -42,7 +42,7 @@ from src.app.server import (
 )
 
 LOGGER = logging.getLogger("vietruevoice.vps")
-DEFAULT_CHECKPOINT_SHA256 = "30a383256458740ee8220d5cc242e2d91b98ae0d69d0f7f858ec49ee511b29dc"
+DEFAULT_CHECKPOINT_SHA256 = "1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e"
 
 
 def _sha256_file(path: Path) -> str:
