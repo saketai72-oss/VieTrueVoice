@@ -1,5 +1,33 @@
 # TÀI LIỆU ĐẶC TẢ & KẾ HOẠCH THỰC THI CHO ANTIGRAVITY AGENT (PLAN.md)
 
+## W10 • 17/12/2026
+
+- [x] Kiểm tra bản cục bộ bằng pytest (415 đạt), khởi động API theo README và đối chiếu năm mẫu công khai trên Vercel/Modal. [Minh chứng](docs/STANDARDS_api-benchmarks.md#w10)
+- [x] Hoàn thiện README cục bộ và video demo 3 phút 28 giây có thuyết minh tổng hợp, phụ đề, năm mẫu công khai và cảnh báo giới hạn.
+- [x] Biên tập báo cáo BM3/BM4 bốn chương có phụ lục AI và chuẩn bị BM2 theo mẫu Khoa. Phần đánh giá, ngày ký và chữ ký dành cho GVHD.
+- [x] Kiểm tra bộ 12 slide HTML và PDF dự phòng, phím điều khiển, ghi chú và chức năng phát video cục bộ.
+- [x] Tính lại chỉ số từ điểm đã lưu cho P2, P4, ba seed và tập sau lọc. Đối chiếu 5 mã băm mẫu web. Lưu Eval_W10.csv, thẻ mô hình, nhật ký W10 và nhật ký AI trong hồ sơ cục bộ.
+- [x] Kiểm kê ba chứng chỉ AWS Academy. Cần sinh viên đối chiếu tình trạng nộp trên LMS và mang phiếu tiến độ gốc cho GVHD ký.
+- [x] Đối chiếu tên đề tài và chuyên ngành trong README với bìa BM3. Tách thời gian xử lý tại máy (trung vị 1,1014 giây) khỏi hai lượt thử Bot qua mạng.
+- [x] Đóng gói W10 cục bộ. PDF 49 trang gồm 11 trang nhật ký và minh chứng cùng báo cáo 38 trang. Kiểm tra 58 mục điều hướng, 9 tệp nhúng, video 207,62 giây và 46 tệp trong ZIP. Hướng dẫn nộp, kịch bản 10 phút, ba câu vấn đáp và BM2 chưa ký nằm trong 04_Chuan_bi.
+- [x] 18/12/2026. Dựng lại 12 slide W10 theo mẫu HUTECH. Kiểm tra bản HTML ngoại tuyến, 8 mốc video, PDF dự phòng, 9 tệp nhúng và ZIP 46 tệp. Hướng dẫn nằm trong [howtorun.md](howtorun.md#trinh-chieu-w10).
+- [ ] Sinh viên đối chiếu nhận xét W09, nhật ký, checklist và cẩm nang trên LMS. Kiểm tra việc nộp AWS và nộp bài W10 trước 12 giờ ngày 18/12. Mang bản gốc BM2 đến buổi báo cáo chiều cùng ngày.
+- Chỉ chuẩn bị hồ sơ cục bộ. Chưa tạo tag v1.0. Checkpoint phục vụ vẫn là v0.9.4.
+
+## Đề xuất sau W10 (Hoàn tất v0.9.5 • 24/12/2026)
+
+- [x] [Bổ sung clone đạt 4/4 cho F5-TTS, OmniVoice CFM và VieNeu-TTS](spoof-coverage-and-eval.md): hoàn tất mở trần **14.932 bản Clean 4/4** (`F5`: 6.630, `OmniVoice`: 6.081, `VieNeu`: 2.221 — 0% rò rỉ speaker/text/PCM/P4) và nén đủ **5/5 kênh codec (74.660 dòng)**.
+- [x] Dựng bộ manifest `v0.9.5` (Method B cap `CV_21f3ee0b392a8c90` ở 300 Clean/TTS, Method A không cap, Common Test disjoint), xác minh 100% 148.699 tệp âm thanh đọc được (`BAD=0`).
+- [x] Hoàn tất Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`) trên RTX 3050 4GB (ngưỡng khóa chặt trên `dev_v095.csv`) và **chốt ứng viên chính thức `v0.9.5` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev` **5,32%**, `test_v094_common` **7,28%**, `p4_all_1545` **10,24%**. Xem [chi tiết đối chứng](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
+
+## Tiến độ kiểm định mô hình — 11/12/2026
+
+- [x] Lưu loss, accuracy, learning rate và Dev EER theo epoch, cùng trọng số tốt nhất và cuối cùng. [Cấu hình huấn luyện](docs/LOGIC_models.md#v094-full-training)
+- [x] Kiểm chứng trên tập con. Phụ lục D lưu 9 epoch trên 2.401 Train, 954 Dev, 1.695 Test và kết quả kiểm thử Web/Telegram. [Bản báo cáo có Phụ lục D, cục bộ](out/bao_cao_tong_hop/VieTrueVoice_Bao_cao_khoa_hoc_W01-W09_cap_nhat_huan_luyen.pdf)
+- [x] Kiểm chứng toàn tập cho seed 42, 137 và 2718 trên đủ 54.400 Train và 12.405 Dev, lưu 9 epoch và chấm 4 trọng số trên cùng 15.980 tệp Test. [Phụ lục E, báo cáo cục bộ](out/bao_cao_tong_hop/VieTrueVoice_Bao_cao_khoa_hoc_W01-W09_huan_luyen_toan_tap.pdf)
+- F1 trung bình ba seed đạt 84,83%, EER 6,68% và FNR 9,28%. v0.9.4 đạt lần lượt 80,46%, 5,62% và 4,99%. Bản phát hành hiện hành vẫn là checkpoint phục vụ. [Kết quả đối chứng và khoảng tin cậy](docs/STANDARDS_api-benchmarks.md#v094-full-retraining)
+- Kiểm kê phát hiện câu trùng giữa các split gốc. Báo cáo đã thêm phép đo trên 15.565 dòng eval sau lọc câu trùng để định lượng độ nhạy của kết quả. [Kiểm kê manifest](docs/LOGIC_data-generation.md#v094-full-data-audit)
+
 ## 0. TỔNG QUAN BÀI TOÁN & QUY TẮC BẮT BUỘC CHO AGENT (SYSTEM RULES)
 
 ### 0.1. Bài toán Cốt Lõi & Mục Tiêu Nghiệm Thu (Target KPIs & Giả Thuyết)
@@ -76,7 +104,7 @@ VieTrueVoice/
 | **1. Tạo & Chuẩn bị Dữ liệu (Must #1 - W3, W4)** | Dữ liệu khoa học VIVOS (65 spk) & Common Voice 8.0 (419 spk) + Bộ nghiệm thu độc lập 5 tình nguyện viên `SPK_xxxx` (cô lập 100% khỏi train/dev/test) + Văn bản kịch bản | Phân hoạch V12/V14/V20; clip đơn 3.5–7.5s (`allow_stitching=False`); sinh kép `DUAL_OUTPUT` (F5-TTS & VieNeu-TTS v3 Turbo $48\text{ kHz}$); lọc 4 cổng (Gate 1–4 Label-Free Prosody); Hard Text-Disjoint; TelephonyCompressor | $\ge 1.000$ mẫu Bona fide + $\ge 2.000$ mẫu Spoof (độc lập $\approx 2:1$) + Manifests 18 cột (`pre_codec`), Paired Triplets 1:1:1 cho Eval |
 | **2. Tiền xử lý & Augmentation (W4, W5)** | File âm thanh thô đa định dạng ($24\text{ kHz}$ / $48\text{ kHz}$ / $16\text{ kHz}$, Stereo/Mono) | Chuyển Mono, Resample $16\text{ kHz}$, chuẩn hóa EBU R128 (-23 LUFS) / Z-score, cắt khoảng lặng (20th percentile), Cắt/Đệm 4s (64.000 mẫu), RawBoost + Nén Opus/AMR-NB/G.711/lọc $8\text{ kHz}$ | Tensor Waveform chuẩn hóa $(1, 64000)$ mô phỏng lệch miền (domain shift) qua Zalo/PSTN/GSM |
 | **3. Huấn luyện & Đối chứng (Must #2 - W5)** | Batch Tensor Waveform $(1, 64000)$ + Nhãn (`0`: Spoof, `1`: Bona fide) | Fine-tune wav2vec 2.0 (có vs. không tăng cường nén kênh; Seen F5-TTS vs. Unseen VieNeu-TTS) & Baseline LFCC+GMM / AASIST với Dynamic Weighted CE $w_c = \frac{N}{2 \cdot N_c}$ | Trọng số `best_model.pt` + Bảng so sánh EER & minDCF có/không tăng cường nén kênh |
-| **4. Đánh giá, Triển khai & Pilot (Must #2, #3 - W5–W8)** | Đoạn thoại nghi ngờ (5–10s) từ Brutalist WebGL Web UI (`/`) hoặc chuyển tiếp qua Bot Telegram | Suy luận qua FastAPI trên AWS EC2 + Log ẩn danh SHA-256; $\ge 10$ test case, bộ eval $\ge 30$ tình huống; Pilot với CLB ATTT HUTECH | Giảm $\ge 30\%$ EER tập nén (H1), EER Unseen TTS $\le 15\%$ (H2), Trung vị độ trễ $\le 3$ giây (30 lần đo) |
+| **4. Đánh giá, Triển khai & Kiểm chứng (Must #2, #3 - W5–W9)** | Đoạn thoại nghi ngờ (5–10s) từ Brutalist WebGL Web UI (`/`) hoặc chuyển tiếp qua Bot Telegram | Suy luận qua FastAPI / Docker + Log ẩn danh SHA-256; kiểm thử TDD & AI Eval $\ge 30$ ca; đánh giá độc lập `P1–P4` và kiểm chứng 3 seed toàn tập (không triển khai Pilot ngoài) | Giảm $\ge 30\%$ EER tập nén (H1), EER Unseen TTS $\le 15\%$ (H2), Trung vị độ trễ $\le 3$ giây (30 lần đo) |
 
 ---
 
@@ -208,9 +236,9 @@ processor.run_batch(
 
 ---
 
-## GIAI ĐOẠN 04: ĐÁNH GIÁ THỰC NGHIỆM, TRIỂN KHAI AWS/DOCKER, KIỂM THỬ & PILOT (GOALS & DELIVERABLES)
+## GIAI ĐOẠN 04: ĐÁNH GIÁ THỰC NGHIỆM, TRIỂN KHAI AWS/DOCKER & KIỂM THỬ (GOALS & DELIVERABLES)
 
-*Thực hiện Must #2, #3 & CP6–CP10 (W5–W10): Kiểm định EER/minDCF, triển khai FastAPI + Brutalist WebGL Forensics Web UI (`/`) + Bot Telegram, bảo mật AWS và Pilot với CLB ATTT HUTECH.*
+*Thực hiện Must #2, #3 & CP6–CP9 (W5–W9): Kiểm định EER/minDCF, triển khai FastAPI + Brutalist WebGL Forensics Web UI (`/`) + Bot Telegram, bảo mật DevSecOps và kiểm chứng huấn luyện toàn tập 3 seed.*
 
 ### [BƯỚC 4.1] Giao Thức Đo Lường Trước–Sau, Script Tái Lập & Bộ AI Eval $\ge 30$ Ca
 
@@ -233,9 +261,9 @@ processor.run_batch(
   1. *Biện pháp 1*: Mã hóa HTTPS/TLS và Server-Side Encryption kèm **Amazon S3 Lifecycle** tự động xóa file tạm ngay sau khi xử lý.
   2. *Biện pháp 2*: Quản lý quyền tối thiểu (**IAM Least Privilege**), giới hạn tần suất gọi (**Rate Limiting**) và kiểm tra định dạng MIME/kích thước file.
   - Ước tính chi phí vận hành cho 100 / 1.000 / 10.000 người dùng qua AWS Pricing Calculator (Bảng 3.4).
-- **Kiểm Thử Độc Lập Với Đơn Vị Pilot (CLB An Toàn Thông Tin HUTECH – W7, W8)**:
-  - Đơn vị Pilot chính: CLB An toàn thông tin HUTECH (Người liên hệ: Thầy Nguyễn Trọng Minh Hồng Phước; dự phòng: CLB AI HUTECH & ChongLuaDao.vn).
-  - Từ W7–W8 (04/12/2026), CLB đóng vai trò Red Team kiểm thử độc lập, tự tạo mẫu giọng giả (có đồng ý) để thử thách hệ thống và ký xác nhận Bảng trước–sau (Bảng 3.3).
+- **Phạm vi Đánh giá Độc lập (Đã chốt không thực hiện Pilot ngoài)**:
+  - Hạng mục thử nghiệm Pilot & Nghiệm thu với đơn vị bên ngoài (CLB An toàn thông tin HUTECH) được **loại khỏi phạm vi thực hiện** theo quyết định chốt đồ án ngày 11/12/2026.
+  - Đánh giá độc lập được thực hiện đầy đủ qua 4 giao thức công bằng `P1–P4` (bao gồm 5 tình nguyện viên `SPK_0003..0007` cô lập khỏi Train/Dev), kiểm chứng huấn luyện toàn tập 3 seed (`42, 137, 2718`), bộ AI Eval 30 ca và kiểm thử đầu cuối Web/API/Telegram Bot.
 
 ### [BƯỚC 4.3] Bảng Tổng Hợp Mục Tiêu Hoàn Thành Đề Tài (Target KPIs, NFRs & Deliverables)
 
@@ -245,7 +273,7 @@ processor.run_batch(
 | **2. Độ bền trước công cụ TTS chưa thấy (CH2 / H2 / NFR2)** | Mô hình giảm chất lượng khi gặp công cụ tổng hợp giọng mới ngoài tập huấn luyện | Duy trì **$\text{EER} \le 15\%$** trên giọng giả sinh từ Unseen TTS (`VieNeu-TTS v3 Turbo` / công cụ thứ 3) kèm minDCF & DET curve | Báo cáo đánh giá chéo TTS (W6) và tệp kết quả `benchmarks/eval_metrics.csv` |
 | **3. Thời gian phản hồi (Latency - NFR1)** | Xác minh thủ công (gọi lại / hỏi câu bí mật): 2–5 phút (bấm giờ $\ge 3$ lần ở W2) | **Trung vị thời gian phản hồi $\le 3,0$ giây** cho đoạn thoại 5–10 giây (đo lặp 30 lần) | File log ẩn danh SHA-256 `benchmarks/latency_log.json` và bảng 30 lần đo `benchmarks/latency_benchmark.csv` |
 | **4. Bộ dữ liệu & Đạo đức Sinh trắc học (Must #1 - NFR3)** | Dữ liệu rời rạc, giọng nói sinh trắc học nhạy cảm cần bảo vệ theo Luật 91/2025/QH15 | $\ge 5$–$30$ người nói có Phiếu đồng ý (`SPK_XXXX`) + VIVOS 65 spk & Common Voice 8.0 419 spk ($\ge 1.000$ thật, $\ge 2.000$ giả đạt 4 cổng, tỷ lệ $\approx 2:1$); $100\%$ log ẩn danh; xóa dữ liệu sau bảo vệ | Mẫu Phiếu đồng ý (Phụ lục C.2), 5 file manifest 18 cột (W4), cấu hình S3 Lifecycle tự xóa file tạm |
-| **5. Sản phẩm MVP, Tái lập & Pilot (Must #2, #3 - NFR4, NFR5)** | Chưa có công cụ kiểm tra tự động tin nhắn thoại tiếng Việt qua kênh nén cho người cao tuổi | FastAPI + Brutalist WebGL Forensics Web UI (`/`) + Bot Telegram; chạy 1 lệnh Docker; CI chạy 100% TDD tests xanh; AI Eval $\ge 30$ ca; Pilot CLB ATTT | Repo GitHub hoàn chỉnh, `Dockerfile`, GitHub Actions CI, Bảng chi phí AWS (100/1k/10k user) & Biên bản xác nhận Pilot (W8) |
+| **5. Sản phẩm MVP & Tái lập (Must #2, #3 - NFR4, NFR5)** | Chưa có công cụ kiểm tra tự động tin nhắn thoại tiếng Việt qua kênh nén cho người cao tuổi | FastAPI + Brutalist WebGL Forensics Web UI (`/`) + Bot Telegram; chạy 1 lệnh Docker; CI chạy 100% TDD tests xanh; AI Eval $\ge 30$ ca; kiểm chứng 3 seed toàn tập (không triển khai Pilot ngoài) | Repo GitHub hoàn chỉnh, `Dockerfile` / `Dockerfile.deploy`, GitHub Actions CI, Bảng chi phí AWS (100/1k/10k user) & Báo cáo chính thức chuẩn BM3/BM4 |
 
 ---
 
@@ -283,11 +311,11 @@ processor.run_batch(
   (4) Cập nhật hệ thống & Live Docker: `out/zalo_b_zalo_v8_inverted/best_model.pt` đồng bộ vào container `VieTrueVoice-api`, verify `/health` trả HTTP 200 OK; Google Labs Playground đạt chuẩn WCAG AAA contrast (8.86:1) và 5 viewports responsive;
   (5) Handbook v2: Xuất bản tự động sang Word (`.docx`) và PDF (`.pdf`) tại `SO_TAY_TOAN_DIEN_KY_THUAT_CHUYEN_SAU_VieTrueVoice_V2.docx` (27.393 từ, 497 đoạn văn, 34 bảng, 27 Q&As) và `.pdf` (4.97 MB / 4.966.162 bytes); khóa cứng phạm vi chứng chỉ AWS Gói A; toàn bộ test suite đạt **382/382 unit tests pass 100% green**.
 - [x] **Symmetric 6.445 OmniVoice_CFM Clone, 2-Run Retraining, Head-Calibration Winner (`head_blend_a0.75`) & Full 15.980-Clip Benchmark (v0.9.4)**: Hoàn tất khôi phục đối xứng 1:1 kho `OmniVoice_CFM` và chuẩn hóa mô hình chính thức theo phiên bản release `v0.9.4`:
-  (1) **Dữ liệu `data/spoof_omnivoice_v8/` & `Voice_Final` 1:1**: Khôi phục đủ **6.445** WAV (VIVOS **4.795** / 65 spk; CommonVoice **1.225** / 25 spk; SPK_Volunteers **425** = `SPK_0001` 50 + `SPK_0003..0007` 375), khớp 1:1 `data/spoof_vieneu/`; xuất mới toàn bộ `Voice_Final` đạt **103.189** files (`bonafide`: 70.174 | `spoof/v7`: 13.955 | `spoof/v8`: 19.060, khớp 100% `VOICE_FINAL_MANIFEST.csv`); xuất đủ 5 manifest (`train_v8_f5_omni_no_spk1.csv`: **54.225**, `train_v8_f5_omni_with_spk1.csv`: **54.400**, `dev_v8_f5_omni.csv`: **12.405**, `test_indomain_v8_f5_omni.csv`: **15.980**, `unseen_vieneu_benchmark.csv`: **955**, 0% leakage);
+  (1) **Dữ liệu `data/spoof_omnivoice_v8/` & `Voice_Final` 1:1**: Khôi phục đủ **6.445** WAV (VIVOS **4.795** / 65 spk; CommonVoice **1.225** / 25 spk; SPK_Volunteers **425** = `SPK_0001` 50 + `SPK_0003..0007` 375), khớp 1:1 `data/spoof_vieneu/`; xuất mới toàn bộ `Voice_Final` đạt **103.189** files (`bonafide`: 70.174 | `spoof/v7`: 13.955 | `spoof/v8`: 19.060, khớp 100% `VOICE_FINAL_MANIFEST.csv`); xuất đủ 5 manifest (`train_v8_f5_omni_no_spk1.csv`: **54.225**, `train_v8_f5_omni_with_spk1.csv`: **54.400**, `dev_v8_f5_omni.csv`: **12.405**, `test_indomain_v8_f5_omni.csv`: **15.980**, `unseen_vieneu_benchmark.csv`: **955**). [Kiểm kê manifest ngày 11/12/2026](docs/LOGIC_data-generation.md#v094-full-data-audit) ghi phạm vi tách người nói, tệp và `base_utt` cùng số câu văn bản còn trùng.
   (2) **Huấn luyện 2-Run & Hiệu chuẩn (`am_s=30.0, am_m=0.20, batch_size=8, accum_steps=2`, init V5)**: Tập đối chứng 54.225 dòng (Dev EER 6.32%) và tập Train chính thức 54.400 dòng (gồm 175 mẫu từ 1 tình nguyện viên dư `SPK_0001`, giữ cô lập 100% 5 SPK nghiệm thu `SPK_0003..0007`, Phase 2 Ep 1 Dev EER 5.95%); Stage 3 hiệu chuẩn đầu phân loại 1 epoch trên `train_v8_balanced_ft.csv` (5.100 dòng cân bằng) + nội suy `head_blend_a0.75 = 0.25*Run2_P2 + 0.75*P2_HeadOnly`; chuẩn hóa checkpoint chính thức tại `out/v0.9.4/best_model.pt` (`sha256: 30a383256458740e...`) và hợp nhất `resolve_default_checkpoint()` trong `src/app/server.py`;
   (3) **Đối chứng 4 Gates x 3 Pooling (`asymmetric_veto` | `max` | `mean`)**: Mô hình `v0.9.4` đạt G1 `SPK_0001` = **93.3% (14/15)** cả 3 mode; G2 5 SPK = **95.2% (80/84)** | **98.8% (83/84)** | `91.7% (77/84)` (`SPK_0004..0007` = **100% 64/64** ở `veto` & `max`); G3 Unseen VieNeu (955) = **12.05% (79.6% blk)** | `12.30% (76.8%)` | `12.90% (81.9%)` ($\le 15.0\%$ H2); G4 Omni Reversal (195) = **72.8% (142/195)** | `60.5%` | **74.4%**; Dev BPCER (2.000) = `6.00%` | `4.85%` | `8.10%`; Seen Omni Dev (955) = **8.06% EER / 91.5% blk** (`veto`);
   (4) **Benchmark `test_indomain_v8_f5_omni.csv` (15.980 dòng, `eval_only=15.665`)**: `asymmetric_veto`: `v0.9.4` **5.63% EER / 95.01% blk** (BPCER `6.73%`; F5 `2.81% / 98.49%`; OmniVoice **7.95% / 91.52%**) vs V8.0 `6.79% / 90.33%` (Omni `8.84% / 82.41%`) vs V7 `13.72% / 87.22%` (Omni `19.88% / 75.00%`), thắng toàn diện cả 5/5 codecs (`clean 5.52%`, `aac_76k 5.79%`, `opus_24k 6.02%`, `g711 6.11%`, `amr_nb 4.88%`); `max`: `8.33% / 88.24% blk` vs V8.0 `9.31% / 84.37%` vs V7 `14.72% / 83.16%`; `mean`: `6.24% / 96.17% blk` vs V8.0 `5.54% / 92.92%` vs V7 `13.81% / 87.88%`;
   (5) **QA, Clean Code, Docker & Handbook v2**: Xóa 11 script thử nghiệm một lần, 3 JSON trung gian và 25.69 GB cache/checkpoint cũ; giữ **100% unit tests pass green** (CI-safe), rebuild Docker `VieTrueVoice-api` (`GET /health` HTTP 200 nạp `out/v0.9.4/best_model.pt`), đồng bộ Chương 13 (chỉ 3 chứng chỉ AWS Gói A) và biên dịch lại Sổ tay v2;
   (6) **Brutalist Editorial & WebGL Forensics Web UI (`/` cổng 8000)**: Gỡ bỏ hoàn toàn Gradio (`src/app/ui.py`, `gradio` trong `requirements.txt`) và `/playground` (`src/app/static/playground.html`, trả `404`); thay thế bằng giao diện Web Forensics mới phục vụ trực tiếp tại `http://localhost:8000/` (`src/app/static/index.html`, `css/app.css`, `js/{webgl-orb,audio-recorder,charts,app}.js`, 3 ảnh phổ thực tế `assets/card_0*.png`); bổ sung module phân tích âm học in-memory `src/app/forensics.py`, endpoint `GET /api/v1/samples`, payload `forensics` & `delta_margin` cho `/api/v1/predict` và `/api/v1/clone-and-audit`, cùng bộ test mới (`tests/test_forensics.py`, `tests/test_web_ui.py`) và kiểm thử đối xứng `FastAPI` + `classify_score` + `Telegram Bot`.
   (7) **Tối ưu Triển khai VPS Free 24/7 & WebGL Public Lockdown**: Bổ sung cấu hình Wav2Vec2 ngoại tuyến `src/models/wav2vec2_vn_config.json` (`2.17 KB`) và `load_sslaasist_checkpoint()` (`torch.device("meta")` + `assign=True`, bỏ tải `1.44 GB` từ HuggingFace Hub); hợp nhất FastAPI Web UI + Telegram Bot dùng chung 1 model trong 1 tiến trình qua `scripts/run_vps.py`, `requirements-deploy.txt` (`whl/cpu`), `Dockerfile.deploy` và `docker-compose.deploy.yml` (`VTV_ENABLE_LIVE_CLONE=false`, `MALLOC_ARENA_MAX=2`); ẩn tính năng Clone trực tiếp & thẻ `CASE 03` trên WebGL (`index.html`/`app.js`), khóa route `/api/v1/clone-and-audit` mặc định (`403`) và bổ sung trang lỗi Brutalist WebGL `src/app/static/404.html` (`401`/`403`/`404`).
-- [ ] **Pilot & Nghiệm thu (W7–W8 / v1.0.0)**: Đóng gói Docker trên AWS EC2, S3 Lifecycle tự xóa, IAM least privilege, CloudWatch; đạt đích **In-domain EER <= 8%**, **H1: Giảm >= 30% EER trên tập nén nội bộ**, báo cáo trung thực hạn chế H2 Unseen TTS, và **Latency trung vị (30 lần) <= 3,0 giây**; ký biên bản xác nhận nghiệm thu Pilot cùng CLB An toàn thông tin HUTECH.
+- [x] **Hoàn thiện Kiểm chứng & Báo cáo Chính thức (W09 / v1.0.0 — Không thực hiện Pilot ngoài)**: Đóng gói Docker chuẩn & gói đơn tiến trình VPS (`Dockerfile.deploy`, `scripts/run_vps.py`), S3 Lifecycle tự xóa, IAM least privilege; đạt đích **In-domain EER 5,62% <= 8%**, **H1: Giảm 40,46%–47,55% (>= 30%) EER trên tập nén nội bộ**, **H2 Unseen VieNeu EER 11,82%–12,05% (<= 15%)**, **Latency trung vị (30 lần) 1,101s <= 3,0 giây**; hoàn tất kiểm chứng 3 seed toàn tập và báo cáo chính thức chuẩn BM3/BM4. Hạng mục Pilot & Nghiệm thu ngoài cùng CLB ATTT HUTECH chính thức không thực hiện.

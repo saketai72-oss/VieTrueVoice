@@ -10,6 +10,8 @@
 - **Điểm neo ngữ cảnh (Context Anchors)**: [PLAN.md](PLAN.md), [README.md](README.md), [howtorun.md](howtorun.md), [SPEC_deep-voice-generalization.md](docs/SPEC_deep-voice-generalization.md), [DESIGN.md](DESIGN.md)
 - **Xuất kết quả theo epoch**: Xem [hướng dẫn chạy](howtorun.md) và [quy ước đo huấn luyện](docs/LOGIC_models.md).
 - **Tiến độ thực nghiệm 11/12/2026**: Hoàn tất 3 seed toàn tập, 9 epoch và phép chấm chung với v0.9.4. Xem [kết quả đối chứng](docs/STANDARDS_api-benchmarks.md#v094-full-retraining) và [sổ đăng bạ báo cáo](docs/ARCH_documentation-governance.md).
+- **W10 (17/12/2026)**. [Tiến độ](PLAN.md) và [hồ sơ cục bộ](docs/ARCH_documentation-governance.md). Mốc hồ sơ và tag Git là hai trạng thái riêng. Không tự commit, gắn tag, push hoặc nộp LMS. Slide cập nhật ngày 18/12 theo [mẫu HUTECH](howtorun.md#trinh-chieu-w10).
+- **Kế hoạch sau W10 (v0.9.5 · 24/12/2026)**. Hoàn tất [mở trần 14.932 bản Clean 4/4 / 74.660 dòng 5 kênh](spoof-coverage-and-eval.md) và Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`). **Chốt ứng viên chính thức `v0.9.5` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`, Method B cap 300/TTS + Dynamic Weighted CE): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev_v095` **5,32%**, `p4_all_1545` **10,24%**. Xem [bảng đối chứng v0.9.5](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
 
 ## Thứ Tự Ưu Tiên Tài Liệu
 - Thư mục `docs/` là Nguồn Chân Lý Duy Nhất (Single Source of Truth - SSOT) về hành vi, kiến trúc và tiêu chuẩn thực thi.

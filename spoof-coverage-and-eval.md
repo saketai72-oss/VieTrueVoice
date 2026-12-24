@@ -74,10 +74,27 @@ ràng buộc không giao nhau                  ├── inputs/  (VIVOS, CV 8.0
 - [ ] **Bước 7 (Colab · Stage C). Nén đủ 4 kênh thoại cho cả giọng thật lẫn giọng giả đạt 4/4.** Tạo đủ 5/5 biến thể (`clean_16khz`, `aac_zalo_76k`, `opus_zalo_24k`, `amr_nb`, `g711_alaw`) với cùng `base_utt`, `role`, `split` trong manifest 19 cột; bảo toàn `pre_codec` (MP3 cho Common Voice). Bù luôn các nhóm giọng thật còn thiếu AMR-NB/G.711 ở Train/Dev/Test.
 - [ ] **Bước 8. Đối soát sản lượng & Trình bảng số lượng thực (ĐIỂM DỪNG).** Xuất báo cáo ẩn danh gồm SHA-256, cấu hình, seed, tỷ lệ đạt từng cổng, tỷ trọng người đóng góp nhiều nhất, biên bản 0% rò rỉ giữa các split.
 
-| Kho cần duyệt | Cũ đạt lại | Sinh lại đạt | Cặp mới đạt | Tổng 4/4 duy nhất | Đủ 5/5 kênh | Tỷ trọng người lớn nhất |
-|---|---:|---:|---:|---:|---:|---:|
-| F5-TTS · Train Seen | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo |
-| OmniVoice CFM · Train Seen | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo |
-| VieNeu · Test Unseen | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo | Chưa đo |
+| Kho đã thực chạy (23/12/2026) | Đã thử | Đạt 4/4 duy nhất | Tỷ lệ | Đủ 5/5 kênh (dòng) | G1 / G2 / G3 / G4 (%) | Speaker đạt | Tỷ trọng người lớn nhất |
+|---|---:|---:|---:|---:|---|---:|---|
+| F5-TTS · Train Seen *(Colab + Kaggle)* | 8.459 | **6.630** | 78,38% | **33.150** | 87,1 / 97,7 / 99,9 / 87,1 | 52 | `CV_21f3ee0b392a8c90` (**21,86%**) |
+| OmniVoice CFM · Train Seen *(Local RTX 3050, 2 pha)* | 8.459 | **6.081** | 71,89% | **30.405** | 87,2 / 90,0 / 94,6 / 85,5 | 49 | `CV_21f3ee0b392a8c90` (**23,29%**) |
+| VieNeu · Test Unseen *(Local RTX 3050, 2 pha)* | 2.806 | **2.221** | 79,15% | **11.105** | 85,7 / 91,8 / 99,8 / 91,7 | 19 | `VIVOSSPK17` (**10,99%**) |
+| **Tổng cộng** | **19.724** | **14.932** | **75,70%** | **74.660** | **0 exception** | — | — |
 
-**Trạng thái phê duyệt số lượng · Chưa duyệt.** Dừng tại bảng này để chủ dự án xem xét và quyết định bước huấn luyện lại.
+**Kiểm định toàn vẹn (23/12/2026):**
+- Manifest 19 cột: `outputs_local/manifests/expanded_5codec_manifest.csv` (**74.660 dòng**, **14.932 `clean_sha256` duy nhất**, **0 lỗi**).
+- Chống rò rỉ 100%: `SPK_xxxx` = **0**, trùng câu Train vs Test Unseen = **0**, trùng người nói Train vs Test Unseen = **0**.
+- Bản vá kỹ thuật đã áp dụng: (1) G4 dùng ngưỡng tương đối `jump_excess <= 0.18` (commit `47a4f3f`); (2) thứ tự round-robin `pairs_train_rr.csv` & `pairs_test_unseen_rr.csv`; (3) `normalize_omnivoice_text()` chuyển chữ IN HOA VIVOS về sentence-case + dấu chấm cuối câu cho tokenizer OmniVoice; (4) runner 2 pha [run_local_expansion.py](scripts/run_local_expansion.py) tái tạo tiến trình mỗi 1.000 cặp để chống rò VRAM trên RTX 3050 4GB; (5) nén 5 kênh song song CPU bằng [compress_local_5codecs.py](scripts/compress_local_5codecs.py).
+
+**Trạng thái phê duyệt · Đã hoàn tất v0.9.5 (24/12/2026) — Chốt ứng viên chính thức `B_ce` (`out/v095_expanded/B_ce/best_model.pt`).**
+
+### Kết quả Ablation Study 4 mô hình (ngưỡng khóa chặt chỉ trên `dev_v095.csv`)
+| Mô hình | Cấu hình | `dev_v095` EER | `test_v095_expanded` EER *(Unseen VieNeu)* | `test_v095_common` EER | `test_v094_common` EER | `p4_all_1545` EER | `p4_unseen_vieneu` EER |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `v0.9.4` *(baseline)* | Cũ (54.400 dòng) | 7,55% | 18,93% *(worst AAC 22,20%)* | 18,98% | 10,25% | 10,84% | **13,10%** |
+| `B_am` | Method B cap 300/TTS + AM-Softmax | 6,00% | 13,18% *(worst AAC 15,85%)* | 13,21% | 8,63% | 11,78% | 14,05% |
+| **`B_ce` (★ Chốt v0.9.5)** | **Method B cap 300/TTS + Dynamic Weighted CE** | **5,32%** | **11,29%** *(worst AAC 13,81%)* | **11,35%** | **7,28%** | **10,24%** | 13,81% |
+| `A_am` | Method A không cap + AM-Softmax | 5,64% | 17,65% *(worst AAC 20,64%)* | 17,66% | 10,70% | 12,66% | 14,76% |
+
+- **H2 Unseen TTS (`VieNeu-TTS v3 Turbo`):** `B_ce` giảm từ **18,93% → 11,29%** (**-7,64 pp / giảm 40,4% tương đối**), đạt mục tiêu `≤ 15%`.
+- **Chi tiết đầy đủ:** `out/v095_expanded/eval_ablation_4models.json` và `outputs_local/manifests/v095/integrity_report.json`.
