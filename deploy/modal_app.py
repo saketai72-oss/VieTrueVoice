@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APP_NAME = "vietruevoice-api"
 MODEL_REPO_DEFAULT = "taihugging/vietruevoice-v1.0.0"
 CHECKPOINT_SHA256 = "1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e"
+DEV_LOCKED_THRESHOLD = -11.535655  # B_ce operating point locked on dev_v095 (EER 5.32%)
 
 app = modal.App(APP_NAME)
 volume = modal.Volume.from_name("vietruevoice-model-cache", create_if_missing=True)
@@ -100,7 +101,7 @@ def fastapi_app():
     return create_app(
         checkpoint_path=resolved_ckpt,
         device="cpu",
-        threshold=float(os.environ.get("VTV_THRESHOLD", "0.0")),
+        threshold=float(os.environ.get("VTV_THRESHOLD", str(DEV_LOCKED_THRESHOLD))),
         latency_log_path="/tmp/latency_log.json",
         enable_live_clone=False,
         enable_telegram_webhook=True,
