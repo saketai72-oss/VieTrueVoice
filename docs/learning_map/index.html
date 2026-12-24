@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Bản đồ học tập &amp; kiến trúc VieTrueVoice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" />
+  <style>
+    /* Phong cách hồ sơ lô: mục lục dính bên trái, bảng cuộn ngang/dọc riêng, nền giấy ấm hỗ trợ sáng/tối. */
+    :root{
+      --paper:oklch(0.975 0.007 85); --sheet:oklch(0.99 0.004 85); --ink:oklch(0.22 0.02 260); --ink-2:oklch(0.46 0.015 260);
+      --rule:oklch(0.85 0.012 85); --tint:oklch(0.945 0.008 85); --blue:oklch(0.4 0.12 262); --blue-tint:oklch(0.93 0.02 262);
+      --ok:oklch(0.42 0.11 150); --warn:oklch(0.5 0.12 65); --bad:oklch(0.5 0.18 28);
+      --ok-bg:oklch(0.94 0.04 150); --warn-bg:oklch(0.95 0.05 80); --bad-bg:oklch(0.94 0.04 28);
+      --f-display:"Source Serif 4",Georgia,"Times New Roman",serif;
+      --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+      --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --paper:oklch(0.19 0.004 260); --sheet:oklch(0.22 0.004 260); --ink:oklch(0.93 0.006 85); --ink-2:oklch(0.72 0.006 260);
+        --rule:oklch(0.33 0.004 260); --tint:oklch(0.25 0.004 260); --blue:oklch(0.78 0.09 255); --blue-tint:oklch(0.28 0.03 255);
+        --ok:oklch(0.8 0.12 150); --warn:oklch(0.84 0.12 75); --bad:oklch(0.72 0.15 28);
+        --ok-bg:oklch(0.27 0.04 150); --warn-bg:oklch(0.29 0.04 75); --bad-bg:oklch(0.28 0.04 28);
+        color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --paper:oklch(0.19 0.004 260); --sheet:oklch(0.22 0.004 260); --ink:oklch(0.93 0.006 85); --ink-2:oklch(0.72 0.006 260);
+      --rule:oklch(0.33 0.004 260); --tint:oklch(0.25 0.004 260); --blue:oklch(0.78 0.09 255); --blue-tint:oklch(0.28 0.03 255);
+      --ok:oklch(0.8 0.12 150); --warn:oklch(0.84 0.12 75); --bad:oklch(0.72 0.15 28);
+      --ok-bg:oklch(0.27 0.04 150); --warn-bg:oklch(0.29 0.04 75); --bad-bg:oklch(0.28 0.04 28);
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:215px minmax(0,1fr);gap:40px;padding-block:32px 84px}
+    @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px} nav.toc{position:static;flex-direction:row;flex-wrap:wrap;border-left:0;border-bottom:1px solid var(--rule);padding:0 0 12px;gap:8px 14px}}
+    nav.toc{position:sticky;top:24px;align-self:start;font-size:13px;display:flex;flex-direction:column;gap:6px;border-left:1px solid var(--rule);padding-left:14px}
+    nav.toc a{color:var(--ink-2);text-decoration:none}
+    nav.toc a:hover,nav.toc a:focus-visible{color:var(--blue)}
+    nav.toc .meta{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);margin-top:12px;line-height:1.5}
+    nav.toc button.theme-btn{margin-top:10px;align-self:flex-start;font-size:12px}
+    main{min-width:0;display:flex;flex-direction:column;gap:56px}
+    h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+    h1{font-size:2.3rem} h2{font-size:1.6rem} h3{font-size:1.15rem}
+    p{margin:0;max-width:74ch}
+    section{display:flex;flex-direction:column;gap:16px;min-width:0}
+    .eyebrow{font:500 11px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+    .lead{font-size:1.05rem;color:var(--ink);max-width:78ch}
+    .muted{color:var(--ink-2)}
+    code,.mono{font-family:var(--f-mono);font-size:.88em}
+    a{color:var(--blue)}
+    .head{display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+    .stamp{display:flex;flex-wrap:wrap;gap:6px 18px;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+    .stat{padding:12px 14px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;background:var(--sheet)}
+    .stat b{font:600 1.55rem/1.15 var(--f-display);font-variant-numeric:tabular-nums}
+    .stat span{font-size:13px;font-weight:500}
+    .stat small{font-size:11.5px;color:var(--ink-2);line-height:1.4}
+    figure{margin:0;display:flex;flex-direction:column;gap:8px;background:var(--sheet);border:1px solid var(--rule);padding:14px}
+    figure .scroll{overflow-x:auto}
+    figure svg{display:block;width:100%;height:auto;min-width:640px;color:var(--ink)}
+    figcaption{font-size:13px;color:var(--ink-2);max-width:84ch}
+    .principles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+    .principles div{background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+    .principles b{font-family:var(--f-display);font-size:1.02rem;font-weight:600}
+    .principles small{color:var(--ink-2);font-size:11.5px;font-family:var(--f-mono)}
+    .mod{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+    .mod header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+    .mod .code{font:500 12px var(--f-mono);color:var(--blue);background:var(--blue-tint);padding:1px 6px}
+    .kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;font-size:14px;margin:0}
+    @media (max-width:560px){.kv{grid-template-columns:minmax(0,1fr)} .kv dt{margin-top:6px}}
+    .kv dt{color:var(--ink-2);font-size:13px}
+    .kv dd{margin:0;min-width:0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    button,select,input[type=search]{font:13px var(--f-body);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;border-radius:2px}
+    button{cursor:pointer}
+    button:hover{border-color:var(--ink-2)}
+    button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .tbl{overflow:auto;max-height:70vh;border:1px solid var(--rule);background:var(--sheet)}
+    table{border-collapse:collapse;font-size:13px;width:100%}
+    th,td{border-bottom:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+    th{position:sticky;top:0;background:var(--tint);font-weight:600;font-size:12px;white-space:nowrap;z-index:1}
+    td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+    td.c{font-family:var(--f-mono);font-size:12px;white-space:nowrap}
+    td.note{min-width:260px;color:var(--ink-2)}
+    .pill{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:9px;white-space:nowrap;font-weight:500}
+    .s-ok{background:var(--ok-bg);color:var(--ok)}
+    .s-mid{background:var(--warn-bg);color:var(--warn)}
+    .s-no{background:var(--bad-bg);color:var(--bad)}
+    .s-info{background:var(--blue-tint);color:var(--blue)}
+    .toast{font-size:12.5px;color:var(--ok);min-height:1.2em}
+    .note-box{border-left:3px solid var(--warn);background:var(--sheet);padding:10px 14px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+    .flow{display:flex;flex-direction:column;gap:10px}
+    .flow .status{font-size:13.5px;border-left:3px solid var(--rule);padding:4px 0 4px 12px;color:var(--ink-2);max-width:82ch}
+    .flow .status b{color:var(--ink)}
+    .qna-card{border:1px solid var(--rule);background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+    .qna-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .qna-head label{font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+    .qna-card.is-done{border-left:3px solid var(--ok)}
+    .progress-bar{height:8px;background:var(--tint);border:1px solid var(--rule);overflow:hidden;max-width:420px}
+    .progress-fill{height:100%;width:0%;background:var(--ok);transition:width .2s ease}
+    details{border-top:1px solid var(--rule);padding-top:8px}
+    summary{cursor:pointer;font-weight:500}
+    ul.plain{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px;max-width:82ch}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#tom-tat">1. Tóm tắt &amp; v0.9.5</a>
+    <a href="#nen-tang">2. Kiến thức nền tảng</a>
+    <a href="#luong">3. Pipeline &amp; 4 luồng</a>
+    <a href="#kien-truc">4. Kiến trúc hệ thống</a>
+    <a href="#module">5. Danh sách module</a>
+    <a href="#bang">6. Module → chức năng</a>
+    <a href="#on-tap">7. Ôn tập &amp; phản biện</a>
+    <a href="#tien-do">8. Tiến độ W01–W10</a>
+    <a href="#phu-luc">9. Phụ lục</a>
+    <button type="button" class="theme-btn" id="btn-theme">Giao diện: Tự động</button>
+    <div class="meta" id="toc-meta">v0.9.5 (B_ce) • W10+<br>24/12/2026</div>
+  </nav>
+
+  <main>
+    <header class="head">
+      <div class="eyebrow">Hồ sơ học tập &amp; ôn phản biện dự án</div>
+      <h1>Bản đồ học tập VieTrueVoice</h1>
+      <p class="lead">Tài liệu tương tác gom trọn kiến thức nền tảng (âm thanh số, codec viễn thông, học tự giám sát, chỉ số chống giả mạo) và kiến trúc thực tế của hệ thống phát hiện giọng nói giả tiếng Việt qua kênh thoại nén <b>VieTrueVoice</b>.</p>
+      <div class="stamp" id="head-stamp">
+        <span>Ứng viên v0.9.5 (B_ce) · Live: v0.9.4</span>
+        <span>Cập nhật: 24/12/2026</span>
+        <span>SHA-256 B_ce: 1768bc6b…df1e</span>
+      </div>
+    </header>
+
+    <!-- MỤC 1 -->
+    <section id="tom-tat">
+      <div class="eyebrow">Mục 1</div>
+      <h2>Tóm tắt &amp; Trạng thái v0.9.5</h2>
+      <p><b>Bài toán.</b> Cuộc gọi và tin nhắn thoại lừa đảo bằng AI (nhân bản giọng người thân, cán bộ, ngân hàng) thường đi qua kênh thoại nén như Zalo (AAC-LC/Opus) hoặc mạng di động (AMR-NB/G.711), làm suy hao phổ và khiến tai người rất khó phân biệt.</p>
+      <p><b>VieTrueVoice làm gì.</b> Nhận âm thanh đa định dạng trực tiếp trên RAM (không lưu đĩa), chuẩn hóa về 16 kHz, cắt tối đa 5 cửa sổ trượt 4 giây, chạy mô hình <b>SSL-AASIST</b> (<code>wav2vec2-base-vietnamese-250h</code> + đồ thị chú ý <code>HS-GAL</code>) rồi gộp điểm bằng <code>asymmetric_veto</code> để phân loại <code>BONA_FIDE</code> / <code>SPOOF</code> kèm cảnh báo <code>BORDERLINE</code>.</p>
+      <p><b>Cập nhật mới nhất (v0.9.5 • 24/12/2026).</b> Hoàn tất mở trần <b>14.932 bản Clean đạt 4/4 cổng</b> (<b>74.660 dòng 5 kênh</b>, 0% rò rỉ) và Ablation Study 4 mô hình. Ứng viên <b><code>B_ce</code></b> (<code>Method B cap 300/TTS + Dynamic Weighted CE</code>) giảm EER Unseen <code>VieNeu</code> từ <b>18,93% → 11,29%</b> (<b>-7,64 pp</b>, đạt H2 ≤ 15%) và đạt <b>5,32%</b> trên Dev. Bản đang phục vụ live công khai vẫn là <code>v0.9.4</code> cho tới khi cập nhật deploy.</p>
+      <div class="stats">
+        <div class="stat"><b>11,29%</b><span>EER Unseen VieNeu (v0.9.5 B_ce)</span><small>24.840 tệp, giảm -7,64 pp so với v0.9.4 (18,93%)</small></div>
+        <div class="stat"><b>5,32%</b><span>EER Dev v0.9.5 (B_ce)</span><small>11.401 tệp; test_v094_common 7,28%</small></div>
+        <div class="stat"><b>10,24%</b><span>EER P4 5 TNV (B_ce)</span><small>1.545 clip (AUC 0,95738, F1 88,09%)</small></div>
+        <div class="stat"><b>14.932</b><span>Bản Clean 4/4 (74.660 dòng)</span><small>F5 6.630 · Omni 6.081 · VieNeu 2.221 (0 lỗi)</small></div>
+        <div class="stat"><b>422</b><span>Kiểm thử pytest đạt</span><small>Toàn bộ bộ kiểm thử xanh 100% (commit a574536)</small></div>
+        <div class="stat"><b>1,1014 s</b><span>Độ trễ trung vị cục bộ</span><small>30 lần lặp (mục tiêu ≤ 3,0s); chưa gồm mạng Telegram</small></div>
+      </div>
+    </section>
+
+    <!-- MỤC 2 -->
+    <section id="nen-tang">
+      <div class="eyebrow">Mục 2</div>
+      <h2>Kiến thức nền tảng (từ gốc tới ngọn)</h2>
+      <p>Bảng dưới hệ thống hóa các khái niệm nền tảng cần nắm trước khi đọc mã nguồn hoặc trả lời phản biện hội đồng. Lọc theo chủ đề, mức độ hoặc tìm nhanh từ khóa.</p>
+      <div class="toolbar">
+        <input type="search" id="qf" placeholder="Tìm: Nyquist, EER, RawBoost, HS-GAL…" aria-label="Tìm kiến thức nền tảng" />
+        <select id="tf" aria-label="Lọc chủ đề"><option value="">Mọi chủ đề</option></select>
+        <select id="lf" aria-label="Lọc mức độ"><option value="">Mọi mức độ</option><option>Cơ bản</option><option>Trung bình</option><option>Nâng cao</option></select>
+        <button type="button" class="primary" data-copy="tfund">Chép cho Excel</button>
+        <button type="button" data-csv="tfund">Tải CSV</button>
+        <span class="toast" id="toast-tfund" role="status"></span>
+      </div>
+      <div class="tbl"><table id="tfund"></table></div>
+    </section>
+
+    <!-- MỤC 3 -->
+    <section id="luong">
+      <div class="eyebrow">Mục 3</div>
+      <h2>Pipeline &amp; 4 luồng chính</h2>
+
+      <div class="flow">
+        <h3>3.1 Chuẩn bị dữ liệu &amp; lọc chất lượng 4 cổng</h3>
+        <figure>
+          <div class="scroll">
+            <svg viewBox="0 0 980 210" role="img" aria-label="Quy trình sinh mẫu giả và lọc 4 cổng">
+              <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+              <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="currentColor">
+                <g fill="none" stroke="currentColor">
+                  <rect x="12" y="42" width="136" height="54"/><rect x="172" y="42" width="136" height="54"/>
+                  <rect x="332" y="42" width="122" height="54"/><rect x="476" y="42" width="122" height="54"/>
+                  <rect x="620" y="42" width="112" height="54"/><rect x="754" y="42" width="112" height="54"/>
+                  <rect x="888" y="42" width="80" height="54" stroke="oklch(0.45 0.12 150)" stroke-width="2"/>
+                  <rect x="476" y="138" width="256" height="44" stroke-dasharray="4 3"/>
+                </g>
+                <g text-anchor="middle">
+                  <text x="80" y="65" font-weight="600">Nguồn thật gốc</text><text x="80" y="82" font-size="10.5">VIVOS, CV 8.0, SPK</text>
+                  <text x="240" y="65" font-weight="600">Sinh clone TTS</text><text x="240" y="82" font-size="10.5">F5 / OmniVoice / VieNeu</text>
+                  <text x="393" y="65" font-weight="600">Gate 1 · ASR</text><text x="393" y="82" font-size="10.5">WER≤15%, CER≤8%</text>
+                  <text x="537" y="65" font-weight="600">Gate 2 · ECAPA</text><text x="537" y="82" font-size="10.5">Sim ≥ T_spk (4 enroll)</text>
+                  <text x="676" y="65" font-weight="600">Gate 3 · Tín hiệu</text><text x="676" y="82" font-size="10.5">≥1s, RMS, Peak</text>
+                  <text x="810" y="65" font-weight="600">Gate 4 · YIN F0</text><text x="810" y="82" font-size="10.5">F0, CV, nhảy ≤18%</text>
+                  <text x="928" y="65" font-weight="600">Đạt 4/4</text><text x="928" y="82" font-size="10.5">5 kênh nén</text>
+                  <text x="604" y="157" font-weight="600">Trượt bất kỳ cổng nào → Retry seed 200, 300</text>
+                  <text x="604" y="173" font-size="10.5">Giữ prompt thô; chỉ dùng normalize_for_eval cho G1 &amp; lọc trùng</text>
+                </g>
+                <g fill="none" stroke="currentColor">
+                  <line x1="148" y1="69" x2="170" y2="69" marker-end="url(#arr1)"/>
+                  <line x1="308" y1="69" x2="330" y2="69" marker-end="url(#arr1)"/>
+                  <line x1="454" y1="69" x2="474" y2="69" marker-end="url(#arr1)"/>
+                  <line x1="598" y1="69" x2="618" y2="69" marker-end="url(#arr1)"/>
+                  <line x1="732" y1="69" x2="752" y2="69" marker-end="url(#arr1)"/>
+                  <line x1="866" y1="69" x2="886" y2="69" marker-end="url(#arr1)"/>
+                  <polyline points="810,96 810,160 734,160" marker-end="url(#arr1)" stroke-dasharray="3 3"/>
+                  <polyline points="476,160 240,160 240,98" marker-end="url(#arr1)" stroke-dasharray="3 3"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <figcaption>Thiết kế 4 cổng chuẩn của dự án. Ghi chú sau W10: bộ chấm cũ còn kẽ hở (WER tới 45%, G2 so với ref thay vì tâm 4 enroll, G4 khởi tạo pass mặc định, OmniVoice 738 dòng có điểm gán sẵn) nên cần đo lại trước khi huấn luyện lại.</figcaption>
+        </figure>
+      </div>
+
+      <div class="flow">
+        <h3>3.2 Suy luận đa cửa sổ in-memory (API / Web / Telegram Bot)</h3>
+        <figure>
+          <div class="scroll">
+            <svg viewBox="0 0 980 155" role="img" aria-label="Luồng tiền xử lý và suy luận đa cửa sổ">
+              <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+              <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="currentColor">
+                <g fill="none" stroke="currentColor">
+                  <rect x="12" y="34" width="136" height="58"/><rect x="172" y="34" width="144" height="58"/>
+                  <rect x="340" y="34" width="142" height="58"/><rect x="506" y="34" width="150" height="58"/>
+                  <rect x="680" y="34" width="144" height="58"/><rect x="848" y="34" width="120" height="58" stroke="oklch(0.45 0.13 262)" stroke-width="2"/>
+                </g>
+                <g text-anchor="middle">
+                  <text x="80" y="59" font-weight="600">Luồng byte RAM</text><text x="80" y="76" font-size="10.5">io.BytesIO (không lưu)</text>
+                  <text x="244" y="59" font-weight="600">load_audio()</text><text x="244" y="76" font-size="10.5">Magic bytes + FFmpeg</text>
+                  <text x="411" y="59" font-weight="600">Cắt/Lặp 64.000</text><text x="411" y="76" font-size="10.5">≤5 cửa sổ 4s, hop 1s</text>
+                  <text x="581" y="59" font-weight="600">SSL-AASIST</text><text x="581" y="76" font-size="10.5">1 batched forward pass</text>
+                  <text x="752" y="59" font-weight="600">asymmetric_veto</text><text x="752" y="76" font-size="10.5">s = z_bona − z_spoof</text>
+                  <text x="908" y="59" font-weight="600">Kết luận</text><text x="908" y="76" font-size="10.5">T=6,0 • SHA-256</text>
+                </g>
+                <g fill="none" stroke="currentColor">
+                  <line x1="148" y1="63" x2="170" y2="63" marker-end="url(#arr2)"/>
+                  <line x1="316" y1="63" x2="338" y2="63" marker-end="url(#arr2)"/>
+                  <line x1="482" y1="63" x2="504" y2="63" marker-end="url(#arr2)"/>
+                  <line x1="656" y1="63" x2="678" y2="63" marker-end="url(#arr2)"/>
+                  <line x1="824" y1="63" x2="846" y2="63" marker-end="url(#arr2)"/>
+                </g>
+                <text x="12" y="128" font-size="11" opacity=".8">Lưu ý: Riêng tin nhắn thoại ghi âm trực tiếp qua Telegram (message.voice) được thêm micro comfort dither σ = 0,0012 (-58 dBFS); API &amp; file đính kèm giữ apply_dither=False.</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>Mọi thao tác âm thanh thực hiện 100% trong RAM; nhật ký <code>latency_log.json</code> chỉ ghi mã băm SHA-256 (tuân thủ Luật 91/2025/QH15).</figcaption>
+        </figure>
+      </div>
+
+      <div class="flow">
+        <h3>3.3 Huấn luyện 2 pha &amp; tạo checkpoint phát hành v0.9.4</h3>
+        <figure>
+          <div class="scroll">
+            <svg viewBox="0 0 980 155" role="img" aria-label="Quy trình huấn luyện 2 pha và hiệu chuẩn đầu phân loại">
+              <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+              <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="currentColor">
+                <g fill="none" stroke="currentColor">
+                  <rect x="12" y="34" width="168" height="58"/><rect x="208" y="34" width="190" height="58"/>
+                  <rect x="426" y="34" width="196" height="58"/><rect x="650" y="34" width="162" height="58"/>
+                  <rect x="840" y="34" width="128" height="58" stroke="oklch(0.45 0.12 150)" stroke-width="2"/>
+                </g>
+                <g text-anchor="middle">
+                  <text x="96" y="59" font-weight="600">Train V8 (54.400)</text><text x="96" y="76" font-size="10.5">F5 + OmniVoice + Codec</text>
+                  <text x="303" y="59" font-weight="600">Pha 1 · Warm-up</text><text x="303" y="76" font-size="10.5">Freeze SSL • lr=1e-4</text>
+                  <text x="524" y="59" font-weight="600">Pha 2 · Joint FT</text><text x="524" y="76" font-size="10.5">lr_ssl=1e-6 • lr_head=1e-5</text>
+                  <text x="731" y="59" font-weight="600">head_blend_a0.75</text><text x="731" y="76" font-size="10.5">0,25·Run2 + 0,75·Head</text>
+                  <text x="904" y="59" font-weight="600">v0.9.4</text><text x="904" y="76" font-size="10.5">EER 5,62% Seen</text>
+                </g>
+                <g fill="none" stroke="currentColor">
+                  <line x1="180" y1="63" x2="206" y2="63" marker-end="url(#arr3)"/>
+                  <line x1="398" y1="63" x2="424" y2="63" marker-end="url(#arr3)"/>
+                  <line x1="622" y1="63" x2="648" y2="63" marker-end="url(#arr3)"/>
+                  <line x1="812" y1="63" x2="838" y2="63" marker-end="url(#arr3)"/>
+                </g>
+                <text x="12" y="128" font-size="11" opacity=".8">Loss: Dynamic Weighted CE w_c = N/(2·N_c) hoặc AM-Softmax (am_s=30, am_m=0,20). Không dùng chung WeightedRandomSampler.</text>
+              </g>
+            </svg>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- MỤC 4 -->
+    <section id="kien-truc">
+      <div class="eyebrow">Mục 4</div>
+      <h2>Kiến trúc triển khai công khai 0đ (W10)</h2>
+      <p>Vì Hugging Face Spaces yêu cầu gói trả phí PRO cho container Docker/Gradio, hệ thống công khai chạy theo mô hình 3 tầng miễn phí: <b>Private HF Model Hub</b> giữ trọng số + 5 mẫu công khai VIVOS, <b>Modal Serverless</b> chạy FastAPI + Telegram Webhook, và <b>Vercel</b> phục vụ giao diện WebGL tĩnh.</p>
+      <figure>
+        <div class="scroll">
+          <svg viewBox="0 0 960 250" role="img" aria-label="Kiến trúc triển khai 0đ trên Vercel, Modal và Private HF Hub">
+            <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="currentColor">
+              <g fill="none" stroke="currentColor">
+                <rect x="20" y="42" width="160" height="58"/><rect x="20" y="142" width="160" height="58"/>
+                <rect x="240" y="42" width="180" height="58"/><rect x="480" y="42" width="210" height="158" stroke="oklch(0.45 0.13 262)" stroke-width="2"/>
+                <rect x="750" y="42" width="190" height="72"/><rect x="750" y="136" width="190" height="64" stroke-dasharray="4 3"/>
+              </g>
+              <g text-anchor="middle">
+                <text x="100" y="67" font-weight="600">Người dùng Web</text><text x="100" y="84" font-size="10.5">Trình duyệt HTTPS</text>
+                <text x="100" y="167" font-weight="600">Người dùng Telegram</text><text x="100" y="184" font-size="10.5">Gửi voice / audio</text>
+                <text x="330" y="67" font-weight="600">Vercel CDN (Hobby)</text><text x="330" y="84" font-size="10.5">CASE 01–02 • Tab 01</text>
+                <text x="585" y="76" font-weight="600">Modal Serverless</text>
+                <text x="585" y="98" font-size="11">FastAPI (2 vCPU / 3 GB)</text>
+                <text x="585" y="118" font-size="11">POST /api/v1/predict</text>
+                <text x="585" y="138" font-size="11">POST /api/v1/telegram/webhook</text>
+                <text x="585" y="158" font-size="10.5" opacity=".8">VTV_ENABLE_LIVE_CLONE=false</text>
+                <text x="585" y="176" font-size="10.5" opacity=".8">→ /clone-and-audit trả HTTP 403</text>
+                <text x="845" y="72" font-weight="600">HF Model Hub (Private)</text><text x="845" y="90" font-size="10.5">best_model.pt + 5 VIVOS</text>
+                <text x="845" y="164" font-weight="600">modal.Volume</text><text x="845" y="182" font-size="10.5">Cache cục bộ trên Modal</text>
+              </g>
+              <g fill="none" stroke="currentColor">
+                <line x1="180" y1="71" x2="238" y2="71" marker-end="url(#arr4)"/>
+                <line x1="420" y1="71" x2="478" y2="71" marker-end="url(#arr4)"/>
+                <line x1="180" y1="171" x2="478" y2="171" marker-end="url(#arr4)"/>
+                <line x1="750" y1="78" x2="692" y2="78" marker-end="url(#arr4)"/>
+                <line x1="690" y1="168" x2="748" y2="168" marker-end="url(#arr4)"/>
+              </g>
+              <text x="585" y="228" text-anchor="middle" font-size="11" opacity=".75">Secret trên Modal: HF_TOKEN (Read), TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, VTV_CORS_ORIGINS.</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Demo công khai: <code>https://vie-true-voice-two.vercel.app/</code>. Các tệp <code>Dockerfile.hf</code> &amp; <code>scripts/deploy_hf.py</code> vẫn được lưu làm phương án dự phòng khi có HF PRO.</figcaption>
+      </figure>
+
+      <h3>Nguyên tắc thiết kế cốt lõi (STUBBORN_FACTs)</h3>
+      <div class="principles" id="principles-grid"></div>
+    </section>
+
+    <!-- MỤC 5 -->
+    <section id="module">
+      <div class="eyebrow">Mục 5</div>
+      <h2>Danh sách module mã nguồn</h2>
+      <div class="toolbar">
+        <button type="button" class="primary" data-copy="tmods">Chép cho Excel</button>
+        <button type="button" data-csv="tmods">Tải CSV</button>
+        <span class="toast" id="toast-tmods" role="status"></span>
+      </div>
+      <div class="tbl"><table id="tmods"></table></div>
+      <div id="mod-cards" style="display:flex;flex-direction:column;gap:22px"></div>
+    </section>
+
+    <!-- MỤC 6 -->
+    <section id="bang">
+      <div class="eyebrow">Mục 6</div>
+      <h2>Bảng module → chức năng → trạng thái</h2>
+      <div class="toolbar">
+        <input type="search" id="qfeat" placeholder="Lọc chức năng, module, giai đoạn…" aria-label="Lọc bảng chức năng" />
+        <select id="sfeat" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option>Đã có</option><option>Một phần</option><option>Đề xuất</option><option>Chưa có</option><option>Không làm</option></select>
+        <select id="mfeat" aria-label="Lọc module"><option value="">Mọi module</option></select>
+        <button type="button" class="primary" data-copy="tfeat">Chép cho Excel</button>
+        <button type="button" data-csv="tfeat">Tải CSV</button>
+        <span class="toast" id="toast-tfeat" role="status"></span>
+      </div>
+      <div class="tbl"><table id="tfeat"></table></div>
+    </section>
+
+    <!-- MỤC 7 -->
+    <section id="on-tap">
+      <div class="eyebrow">Mục 7</div>
+      <h2>Lộ trình ôn tập &amp; câu hỏi phản biện</h2>
+      <p>Dùng bộ câu hỏi dưới đây để tự kiểm tra trước buổi báo cáo. Đánh dấu <b>Đã hiểu</b> sẽ lưu ngay trên trình duyệt của bạn (<code>localStorage</code>).</p>
+      <div class="toolbar">
+        <select id="qcat" aria-label="Lọc nhóm câu hỏi"><option value="">Mọi nhóm</option></select>
+        <span id="qprogress-label" class="mono muted">0 / 0 đã hiểu</span>
+        <div class="progress-bar" aria-hidden="true" style="flex:1;min-width:140px"><div class="progress-fill" id="qprogress-fill"></div></div>
+        <button type="button" id="btn-reset-qna">Đặt lại tiến độ</button>
+      </div>
+      <div id="qna-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <!-- MỤC 8 -->
+    <section id="tien-do">
+      <div class="eyebrow">Mục 8</div>
+      <h2>Tiến độ W01–W10 &amp; đề xuất sau W10</h2>
+      <figure><div class="scroll" id="g-timeline"></div><figcaption>Biểu đồ mốc thực hiện từ Tuần 1 đến Tuần 10 và đề xuất mở rộng dữ liệu sau W10.</figcaption></figure>
+      <div class="toolbar">
+        <button type="button" class="primary" data-copy="ttime">Chép cho Excel</button>
+        <button type="button" data-csv="ttime">Tải CSV</button>
+        <span class="toast" id="toast-ttime" role="status"></span>
+      </div>
+      <div class="tbl"><table id="ttime"></table></div>
+      <div class="note-box">
+        <b>Cập nhật v0.9.5 (24/12/2026) — Đã hoàn tất mở trần &amp; chốt ứng viên <code>B_ce</code></b>
+        <span>Tổng đạt 4/4 cổng: <b>14.932 bản Clean duy nhất (74.660 dòng 5 kênh)</b> — F5-TTS 6.630 (33.150 dòng), OmniVoice CFM 6.081 (30.405 dòng), VieNeu-TTS v3 Turbo 2.221 (11.105 dòng), 0 trùng SHA-256 giữa Train/Dev/Test. Ablation Study 4 mô hình chốt <b><code>B_ce</code></b> (<code>out/v095_expanded/B_ce/best_model.pt</code>, cap <code>CV_21f3ee0b392a8c90</code> 300/TTS + Dynamic Weighted CE): Unseen <code>VieNeu</code> EER <b>18,93% → 11,29%</b> (-7,64 pp), <code>dev_v095</code> <b>5,32%</b>, <code>p4_all_1545</code> <b>10,24%</b>.</span>
+      </div>
+    </section>
+
+    <!-- MỤC 9 -->
+    <section id="phu-luc">
+      <div class="eyebrow">Mục 9</div>
+      <h2>Phụ lục tra cứu nhanh</h2>
+      <h3>9.1 Bảng đối chứng kết quả chính thức</h3>
+      <div class="toolbar">
+        <button type="button" class="primary" data-copy="tbench">Chép cho Excel</button>
+        <button type="button" data-csv="tbench">Tải CSV</button>
+        <span class="toast" id="toast-tbench" role="status"></span>
+      </div>
+      <div class="tbl"><table id="tbench"></table></div>
+
+      <h3>9.2 Từ điển thuật ngữ</h3>
+      <div class="toolbar"><input type="search" id="qg" placeholder="Tìm thuật ngữ…" aria-label="Tìm thuật ngữ" /></div>
+      <div class="tbl"><table id="tgl"></table></div>
+
+      <details>
+        <summary>Ghi chú mở tệp &amp; đồng bộ dữ liệu</summary>
+        <ul class="plain" style="margin-top:8px;font-size:14px">
+          <li>Mở trực tiếp <code>docs/learning_map/index.html</code> bằng Chrome/Edge — dữ liệu nạp từ <code>data.js</code> (không cần chạy server, không bị chặn CORS).</li>
+          <li><code>data.json</code> giữ bản JSON chuẩn tương ứng với <code>data.js</code> để dễ kiểm tra hoặc tái sử dụng.</li>
+          <li>Nguồn chân lý kỹ thuật vẫn là các tệp <code>docs/*.md</code>, <code>PLAN.md</code>, <code>README.md</code>, <code>howtorun.md</code> và <code>spoof-coverage-and-eval.md</code>.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const STC = { "Đã có": "s-ok", "Hoàn tất": "s-ok", "Hoàn tất cục bộ": "s-ok", "Một phần": "s-mid", "Đề xuất": "s-info", "Chờ duyệt": "s-info", "Chưa có": "s-no", "Không làm": "s-no" };
+  const TABLES = {};
+
+  function renderTable(id, cols, rows) {
+    TABLES[id] = { cols, rows };
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML =
+      "<thead><tr>" + cols.map(c => `<th class="${c.num ? "num" : ""}">${esc(c.h)}</th>`).join("") + "</tr></thead>" +
+      "<tbody>" + rows.map(r =>
+        "<tr>" + cols.map((c, i) => {
+          const v = r[i];
+          const cls = c.num ? "num" : c.mono ? "c" : c.note ? "note" : "";
+          const html = c.pill ? `<span class="pill ${STC[v] || ""}">${esc(v)}</span>` : esc(v);
+          return `<td class="${cls}">${html}</td>`;
+        }).join("") + "</tr>"
+      ).join("") + "</tbody>";
+  }
+
+  function showToast(id, msg) {
+    const t = document.getElementById("toast-" + id);
+    if (!t) return;
+    t.textContent = msg;
+    setTimeout(() => { t.textContent = ""; }, 3000);
+  }
+
+  const cleanCell = v => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.copy && TABLES[b.dataset.copy]) {
+      const t = TABLES[b.dataset.copy];
+      const txt = [t.cols.map(c => c.h), ...t.rows].map(r => r.map(cleanCell).join("\t")).join("\n");
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(b.dataset.copy, `Đã chép ${t.rows.length} dòng. Dán vào ô A1 của Excel.`);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById(b.dataset.copy));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        showToast(b.dataset.copy, "Đã chọn bảng — bấm Ctrl+C để chép.");
+      }
+    }
+    if (b.dataset.csv && TABLES[b.dataset.csv]) {
+      const id = b.dataset.csv, t = TABLES[id];
+      const q = v => { v = String(v ?? ""); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      const csv = "\uFEFF" + [t.cols.map(c => c.h), ...t.rows].map(r => r.map(q).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `vietruevoice-${id}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast(id, `Đã tải vietruevoice-${id}.csv (${t.rows.length} dòng).`);
+    }
+  });
+
+  // Theme switcher
+  const themeBtn = document.getElementById("btn-theme");
+  const modes = ["auto", "light", "dark"];
+  const labels = { auto: "Giao diện: Tự động", light: "Giao diện: Sáng", dark: "Giao diện: Tối" };
+  let themeMode = localStorage.getItem("vtv_map_theme") || "auto";
+  function applyTheme(m) {
+    themeMode = m;
+    if (m === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", m);
+    themeBtn.textContent = labels[m] || labels.auto;
+    localStorage.setItem("vtv_map_theme", m);
+  }
+  applyTheme(themeMode);
+  themeBtn.addEventListener("click", () => applyTheme(modes[(modes.indexOf(themeMode) + 1) % modes.length]));
+
+  function renderTimeline(items) {
+    const L = 275, W = 520, rh = 30, cols = 11, H = items.length * rh + 40;
+    const x = w => L + (w - 1) * (W / cols);
+    let s = `<svg viewBox="0 0 ${L + W + 155} ${H}" role="img" aria-label="Tiến độ W1 đến W10 và sau W10" style="min-width:740px"><g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="currentColor">`;
+    for (let i = 1; i <= cols; i++) {
+      const xx = x(i);
+      s += `<line x1="${xx}" y1="20" x2="${xx}" y2="${H - 8}" stroke="currentColor" opacity=".12"/>`;
+      s += `<text x="${xx + W / cols / 2}" y="13" text-anchor="middle" font-size="10.5" opacity=".75">${i <= 10 ? "W" + i : "Sau"}</text>`;
+    }
+    items.forEach((it, i) => {
+      const y = 26 + i * rh;
+      const a = x(it.start), b = x(it.end) + W / cols;
+      const fill = it.status === "Chờ duyệt" ? "oklch(0.55 0.13 262)" : "oklch(0.5 0.11 150)";
+      s += `<text x="${L - 10}" y="${y + 15}" text-anchor="end">${esc(it.code)} · ${esc(it.name)}</text>`;
+      s += `<rect x="${a}" y="${y + 4}" width="${Math.max(b - a - 2, 10)}" height="16" fill="${fill}" opacity=".85" rx="2"/>`;
+      s += `<text x="${L + W + 12}" y="${y + 15}" font-size="11" opacity=".85">${esc(it.status)}</text>`;
+    });
+    s += "</g></svg>";
+    document.getElementById("g-timeline").innerHTML = s;
+  }
+
+  function init(D) {
+    // Header & Meta
+    document.getElementById("toc-meta").innerHTML = `${esc(D.meta.version)}<br>${esc(D.meta.updated)}`;
+    document.getElementById("head-stamp").innerHTML =
+      `<span>${esc(D.meta.branch)}</span><span>Cập nhật: ${esc(D.meta.updated)}</span><span>SHA-256: ${esc(D.meta.checkpoint_sha256.slice(0, 12))}…</span>`;
+
+    // Principles
+    document.getElementById("principles-grid").innerHTML = D.stubborn_facts.map(([code, text]) =>
+      `<div><small>${esc(code)}</small><span>${esc(text)}</span></div>`
+    ).join("");
+
+    // Fundamentals table + filters
+    const Cfund = [{ h: "Chủ đề" }, { h: "Khái niệm" }, { h: "Mức độ", pill: 1 }, { h: "Giải thích dễ hiểu", note: 1 }, { h: "Công thức / Quy ước", mono: 1 }, { h: "Dùng ở đâu trong VieTrueVoice", note: 1 }];
+    const Rfund = D.fundamentals.map(x => [x.topic, x.concept, x.level, x.intuition, x.formula, x.where_in_vtv]);
+    const tf = document.getElementById("tf");
+    [...new Set(D.fundamentals.map(x => x.topic))].forEach(t => tf.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+    const applyFund = () => {
+      const q = document.getElementById("qf").value.toLowerCase();
+      const t = tf.value, l = document.getElementById("lf").value;
+      renderTable("tfund", Cfund, Rfund.filter(r => (!t || r[0] === t) && (!l || r[2] === l) && (!q || r.join(" ").toLowerCase().includes(q))));
+    };
+    ["qf", "tf", "lf"].forEach(id => document.getElementById(id).addEventListener("input", applyFund));
+    applyFund();
+
+    // Modules table + cards
+    renderTable("tmods",
+      [{ h: "Mã", mono: 1 }, { h: "Module" }, { h: "Loại" }, { h: "Mục đích", note: 1 }, { h: "Đường dẫn chính", mono: 1 }, { h: "Trạng thái", pill: 1 }],
+      D.modules.map(m => [m.code, m.name, m.kind, m.purpose, m.paths, m.status])
+    );
+    document.getElementById("mod-cards").innerHTML = D.modules.map(m =>
+      `<article class="mod" id="m-${esc(m.code)}"><header><span class="code">${esc(m.code)}</span><h3>${esc(m.name)}</h3><span class="pill ${STC[m.status] || ""}">${esc(m.status)}</span></header>` +
+      `<dl class="kv"><dt>Mục đích</dt><dd>${esc(m.purpose)}</dd><dt>Tệp / thư mục</dt><dd><code>${esc(m.paths)}</code></dd>` +
+      `<dt>Thành phần chính</dt><dd><code>${esc(m.key_functions)}</code></dd><dt>Phụ thuộc</dt><dd>${esc(m.depends_on)}</dd>` +
+      `<dt>Ghi chú</dt><dd class="muted">${esc(m.note)}</dd></dl></article>`
+    ).join("");
+
+    // Features table + filters
+    const Cfeat = [{ h: "Mã", mono: 1 }, { h: "Module" }, { h: "Nhóm" }, { h: "Chức năng" }, { h: "Mốc", mono: 1 }, { h: "Trạng thái", pill: 1 }, { h: "Ghi chú / hiện trạng", note: 1 }];
+    const Rfeat = D.features.map(f => [f.mcode, f.module, f.group, f.feature, f.phase, f.status, f.note]);
+    const mfeat = document.getElementById("mfeat");
+    [...new Set(D.features.map(f => f.module))].forEach(m => mfeat.insertAdjacentHTML("beforeend", `<option>${esc(m)}</option>`));
+    const applyFeat = () => {
+      const q = document.getElementById("qfeat").value.toLowerCase();
+      const s = document.getElementById("sfeat").value, m = mfeat.value;
+      renderTable("tfeat", Cfeat, Rfeat.filter(r => (!s || r[5] === s) && (!m || r[1] === m) && (!q || r.join(" ").toLowerCase().includes(q))));
+    };
+    ["qfeat", "sfeat", "mfeat"].forEach(id => document.getElementById(id).addEventListener("input", applyFeat));
+    applyFeat();
+
+    // Q&A Flashcards with localStorage progress
+    const qStorageKey = "vtv_map_qna_done";
+    let doneSet = new Set();
+    try { doneSet = new Set(JSON.parse(localStorage.getItem(qStorageKey) || "[]")); } catch {}
+    const qcat = document.getElementById("qcat");
+    [...new Set(D.qna.map(x => x.cat))].forEach(c => qcat.insertAdjacentHTML("beforeend", `<option>${esc(c)}</option>`));
+    const updateProgress = () => {
+      const done = D.qna.filter((_, i) => doneSet.has(String(i))).length;
+      document.getElementById("qprogress-label").textContent = `${done} / ${D.qna.length} đã hiểu`;
+      document.getElementById("qprogress-fill").style.width = `${D.qna.length ? (done / D.qna.length) * 100 : 0}%`;
+    };
+    const renderQna = () => {
+      const cat = qcat.value;
+      document.getElementById("qna-list").innerHTML = D.qna.map((item, i) => {
+        if (cat && item.cat !== cat) return "";
+        const id = String(i), checked = doneSet.has(id);
+        return `<div class="qna-card ${checked ? "is-done" : ""}" data-qid="${id}">
+          <div class="qna-head">
+            <div><span class="pill s-info">${esc(item.cat)}</span> <b>${esc(item.q)}</b></div>
+            <label><input type="checkbox" data-qchk="${id}" ${checked ? "checked" : ""}/> Đã hiểu</label>
+          </div>
+          <details><summary>Xem đáp án chuẩn</summary><p style="margin-top:6px;font-size:14px">${esc(item.a)}</p></details>
+        </div>`;
+      }).join("");
+      updateProgress();
+    };
+    qcat.addEventListener("input", renderQna);
+    document.getElementById("qna-list").addEventListener("change", e => {
+      const cb = e.target.closest("input[data-qchk]");
+      if (!cb) return;
+      const id = cb.dataset.qchk;
+      if (cb.checked) doneSet.add(id); else doneSet.delete(id);
+      localStorage.setItem(qStorageKey, JSON.stringify([...doneSet]));
+      cb.closest(".qna-card")?.classList.toggle("is-done", cb.checked);
+      updateProgress();
+    });
+    document.getElementById("btn-reset-qna").addEventListener("click", () => {
+      doneSet.clear();
+      localStorage.removeItem(qStorageKey);
+      renderQna();
+    });
+    renderQna();
+
+    // Timeline
+    renderTimeline(D.timeline);
+    renderTable("ttime",
+      [{ h: "Mốc", mono: 1 }, { h: "Nội dung" }, { h: "Trạng thái", pill: 1 }, { h: "Kết quả / ghi chú", note: 1 }],
+      D.timeline.map(t => [t.code, t.name, t.status, t.note])
+    );
+
+    // Benchmarks
+    renderTable("tbench",
+      [{ h: "Thí nghiệm" }, { h: "Giao thức", mono: 1 }, { h: "EER / Lỗi", num: 1 }, { h: "FNR (APCER)", num: 1 }, { h: "FPR (BPCER)", num: 1 }, { h: "F1 giả", num: 1 }, { h: "Ghi chú", note: 1 }],
+      D.benchmarks.map(b => [b.exp, b.protocol, b.eer, b.fnr, b.fpr, b.f1, b.note])
+    );
+
+    // Glossary
+    const applyGl = () => {
+      const q = document.getElementById("qg").value.toLowerCase();
+      renderTable("tgl", [{ h: "Thuật ngữ" }, { h: "Giải thích" }], D.glossary.filter(r => !q || r.join(" ").toLowerCase().includes(q)));
+    };
+    document.getElementById("qg").addEventListener("input", applyGl);
+    applyGl();
+  }
+
+  if (window.VTV_MAP_DATA) init(window.VTV_MAP_DATA);
+  else fetch("data.json").then(r => r.json()).then(init).catch(() => {
+    document.getElementById("mod-cards").innerHTML = "<p>Không tải được dữ liệu. Hãy giữ <code>data.js</code> cùng thư mục với <code>index.html</code>.</p>";
+  });
+})();
+</script>
+</body>
+</html>
