@@ -134,7 +134,10 @@ class MultiGateEvaluator:
         ref_audio_path: str,
         expected_dialect: Optional[str] = None,
         engine_name: str = "",
-        strict_dialect: bool = True
+        strict_dialect: bool = True,
+        enrollment_centroid: Optional[torch.Tensor] = None,
+        speaker_threshold: float = 0.4905,
+        strict_gates: bool = False,
     ) -> QualityMetrics:
         # Kiểm tra sanity tức thì đối với dữ liệu thô (Hard sanity pre-check)
         if audio is None or len(audio) == 0:
@@ -177,7 +180,10 @@ class MultiGateEvaluator:
             clean_hyp = normalize_for_eval(raw_hyp)
             clean_wer = float(jiwer.wer(clean_ref, clean_hyp)) if clean_ref else 1.0
             clean_cer = float(jiwer.cer(clean_ref, clean_hyp)) if clean_ref else 1.0
-            gate1_pass = clean_wer <= 0.15
+            if strict_gates:
+                gate1_pass = (clean_wer <= 0.15) and (clean_cer <= 0.08)
+            else:
+                gate1_pass = clean_wer <= 0.15
         except Exception as e:
             return QualityMetrics(
                 clean_wer=1.0, clean_cer=1.0, speaker_sim=0.0, band_2_4k_pct=0.0, band_4_8k_pct=0.0,
@@ -186,24 +192,32 @@ class MultiGateEvaluator:
                 dialect_score=0.0, dialect_match=False, gate4_pass=False, dialect_drift=True
             )
 
-        # 2. Gate 2: Speaker Similarity (Ngưỡng Cosine Sim nội bộ 0.4905)
-        ref_emb = self.get_ref_embedding(ref_audio_path)
+        # 2. Gate 2: Speaker Similarity (ưu tiên tâm 4 câu enroll khi strict_gates / có enrollment_centroid)
+        clamped_thr = float(min(0.62, max(0.4905, speaker_threshold)))
+        ref_emb = enrollment_centroid if enrollment_centroid is not None else self.get_ref_embedding(ref_audio_path)
         if ref_emb is None:
             sim = 0.0
             gate2_pass = False
         else:
             synth_emb = self.extract_embedding(audio, sr)
             sim = float(torch.nn.functional.cosine_similarity(ref_emb.unsqueeze(0), synth_emb.unsqueeze(0)).cpu().item())
-            gate2_pass = sim >= 0.4905
+            gate2_pass = sim >= (clamped_thr if strict_gates else 0.4905)
 
         # 3. Gate 3: Audio Sanity
-        gate3_pass = (dur >= 0.5) and (max_amp <= 0.999) and (rms >= 0.01)
+        min_dur = 1.0 if strict_gates else 0.5
+        gate3_pass = (dur >= min_dur) and (max_amp <= 0.999) and (rms >= 0.01)
 
         # 4. Gate 4: Voice & Prosody Quality Consistency (So khớp trực tiếp từ ref_audio, Label-Free)
-        dialect_score = 1.0
-        dialect_match = True
-        dialect_drift = False
-        gate4_pass = True
+        if strict_gates:
+            dialect_score = 0.0
+            dialect_match = False
+            dialect_drift = True
+            gate4_pass = False
+        else:
+            dialect_score = 1.0
+            dialect_match = True
+            dialect_drift = False
+            gate4_pass = True
         if ref_audio_path and os.path.exists(ref_audio_path):
             try:
                 ref_sig, ref_srate = sf.read(ref_audio_path)
@@ -216,7 +230,8 @@ class MultiGateEvaluator:
                     sr=sr,
                     ref_audio=ref_sig,
                     ref_sr=ref_srate,
-                    engine_name=engine_name
+                    engine_name=engine_name,
+                    strict=strict_gates,
                 )
                 gate4_pass = dialect_match
 

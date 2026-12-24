@@ -50,7 +50,8 @@ def evaluate_prosodic_consistency(
     ref_audio: Optional[np.ndarray] = None,
     ref_sr: int = 16000,
     expected_dialect: Optional[str] = None,
-    engine_name: str = ""
+    engine_name: str = "",
+    strict: bool = False,
 ) -> Tuple[float, bool, bool]:
     """
     Đánh giá độ nhất quán chất giọng & ngữ điệu tự động (Cổng 4: Voice & Prosody Quality Gate).
@@ -64,13 +65,19 @@ def evaluate_prosodic_consistency(
     """
     synth_stats = compute_pitch_dynamics(audio, sr=sr)
 
-    if ref_audio is not None and len(ref_audio) > 0:
+    has_ref = ref_audio is not None and len(ref_audio) > 0
+    if has_ref:
         ref_stats = compute_pitch_dynamics(ref_audio, sr=ref_sr)
     else:
+        if strict:
+            return 0.0, False, True
         ref_stats = {"cv_f0": 0.18, "pitch_jump_rate": 0.05, "mean_f0": 140.0}
 
-    ref_f0 = ref_stats.get("mean_f0", 140.0)
-    synth_f0 = synth_stats.get("mean_f0", 140.0)
+    ref_f0 = ref_stats.get("mean_f0", 0.0 if strict else 140.0)
+    synth_f0 = synth_stats.get("mean_f0", 0.0 if strict else 140.0)
+
+    if strict and (ref_f0 <= 0.0 or synth_f0 <= 0.0):
+        return 0.0, False, True
 
     # 1. Độ lệch cao độ cơ bản tương đối so với người nói thật
     if ref_f0 > 0:
@@ -94,6 +101,9 @@ def evaluate_prosodic_consistency(
 
     # Chuẩn đạt: điểm số >= 0.65 và độ lệch cao độ cơ bản <= 30%
     match = (score >= 0.65) and (f0_rel_diff <= 0.30)
+    if strict:
+        # Siết chặt đầy đủ ngưỡng đặc tả: |ΔCV_F0| <= 0.12 và bước nhảy tăng thêm so với ref <= 0.18
+        match = match and (cv_diff <= 0.12) and (jump_excess <= 0.18)
     drift = not match
 
     return round(score, 4), match, drift

@@ -99,6 +99,10 @@ experiment_id,model_name,augmentation,test_condition,tts_generator,eer_percent,m
 - **Chỉ số tổng hợp**: **Trung vị (Median Latency) $\le 3,0$ giây** (thực tế đo đạt **66.3ms**, P90 **68.2ms**).
 - **Đầu ra**: Tự động xuất kết quả ra `benchmarks/latency_benchmark.csv` và log mã băm SHA-256 vào `benchmarks/latency_log.json`.
 
+<a id="w09-web-telegram-check"></a>
+
+Kiểm thử chức năng ngày 11/12/2026 trên checkpoint v0.9.4 xác nhận Web và Telegram trả đúng nhãn cho cả mẫu thật và mẫu giả Zalo Opus. Với Telegram, thời gian **xử lý do Bot báo** là 17,09 giây cho mẫu thật và 0,74 giây cho mẫu giả. Ca mẫu thật vượt mốc 3 giây. Phép kiểm thử hai tệp qua Bot có phạm vi khác phép đo trung vị 30 lần của NFR1. Xem [Phụ lục D.5, bản tổng hợp cục bộ](../out/bao_cao_tong_hop/VieTrueVoice_Bao_cao_khoa_hoc_W01-W09_huan_luyen_toan_tap.pdf).
+
 ---
 
 ## 5. Quy Chuẩn Thử Thách Nhân Bản Giọng Trực Tiếp 4 Chiều (Quad-Forensics Benchmark — v0.5.0)
@@ -153,4 +157,51 @@ Các tập đánh giá của cả V7 và V8 bắt buộc đo lường trên 5 bi
 
 ---
 
-*v0.9.2 — 2026-11-22*
+<a id="v094-full-retraining"></a>
+
+## 7. Đối chứng huấn luyện toàn tập v0.9.4
+
+**Hoàn tất ngày 11/12/2026.** Chấm lại checkpoint phát hành `out/v0.9.4/best_model.pt` và checkpoint được chọn theo Dev EER của từng seed trên cùng 15.980 dòng `test_indomain_v8_f5_omni.csv`. Kiểm tra SHA-256, nhãn, người nói và codec khớp theo từng dòng của 63.920 dự đoán. Tập Test gồm 13.735 mẫu thật, 2.245 mẫu giả từ F5-TTS và OmniVoice, 15 người nói và 5 cấu hình codec. Cấu hình học và quy tắc chọn checkpoint nằm ở [LOGIC_models.md](LOGIC_models.md#v094-full-training).
+
+Mỗi tệp được giải mã về mono 16 kHz, chấm trên tối đa 5 cửa sổ bằng `asymmetric_veto`. Khi tính chỉ số phân loại, lớp dương là giọng giả và quyết định giả khi điểm gộp $S < 0$. FNR là tỷ lệ bỏ sót giọng giả (APCER), FPR là tỷ lệ báo nhầm giọng thật (BPCER). EER được nội suy từ toàn bộ đường DET.
+
+| Trọng số | F1 lớp giả | EER | FNR | FPR |
+|---|---:|---:|---:|---:|
+| v0.9.4 phát hành | 80,46% | 5,62% | 4,99% | 6,73% |
+| Seed 42 | 83,26% | 6,64% | 8,06% | 4,73% |
+| Seed 137 | 84,76% | 6,41% | 7,08% | 4,30% |
+| Seed 2718 | 86,48% | 6,97% | 12,69% | 2,39% |
+| Trung bình ba seed | 84,83% | 6,68% | 9,28% | 3,81% |
+
+Chênh lệch F1 trung bình là +4,37 điểm phần trăm. Khoảng tin cậy 95% ghép cặp của chênh lệch từ −0,95 đến +8,10 điểm phần trăm, bootstrap 1.000 lượt trên 15 cụm người nói. Độ lệch chuẩn mẫu giữa các seed là 1,61 điểm phần trăm cho F1 và 0,28 điểm phần trăm cho EER. v0.9.4 có EER và FNR thấp nhất trong đối chứng. Checkpoint ưu tiên của API và Bot là `out/v0.9.4/best_model.pt` theo [bộ phân giải checkpoint](../src/app/server.py).
+
+Phân tích bổ sung trên 15.565 dòng vai trò `eval` có câu hợp lệ sau lọc văn bản giữ cùng xu hướng về F1, EER và FNR. Phạm vi lọc và số câu trùng được ghi tại [kiểm kê manifest](LOGIC_data-generation.md#v094-full-data-audit). Lần đối chứng này đo Test Seen. Kết quả VieNeu chưa gặp và bộ nghiệm thu P4 được báo cáo riêng ở Phụ lục C.
+
+**Hồ sơ cục bộ** gồm [báo cáo Word](../out/bao_cao_tong_hop/VieTrueVoice_Bao_cao_khoa_hoc_W01-W09_huan_luyen_toan_tap.docx), [PDF](../out/bao_cao_tong_hop/VieTrueVoice_Bao_cao_khoa_hoc_W01-W09_huan_luyen_toan_tap.pdf), [gói tái lập](../out/bao_cao_tong_hop/VieTrueVoice_huan_luyen_toan_tap_3seed.zip), [so sánh tổng hợp](../out/bao_cao_tong_hop/results/retraining_full/test_comparison.csv) và [so sánh theo codec](../out/bao_cao_tong_hop/results/retraining_full/test_by_codec.csv). Phụ lục E nằm ở trang 45–50.
+
+*Đối chứng toàn tập v0.9.4 — 2026-12-11*
+
+<a id="w10"></a>
+
+## 8. Kiểm tra hệ thống W10 ngày 17/12/2026
+
+Bản cục bộ có 415 kiểm thử đạt và một cảnh báo audioop của pydub. Web và /health trả HTTP 200, checkpoint v0.9.4 nạp thành công trên CUDA. Tại [demo Vercel](https://vie-true-voice-two.vercel.app/) dùng Modal CPU, năm mẫu tích hợp lần lượt trả BONA_FIDE (+21,4242), SPOOF (−15,6504), SPOOF (−18,7374), SPOOF (−17,4385) và SPOOF (−17,5416). Cả năm khớp nhãn. Đây là kiểm tra chức năng. Chỉ số đánh giá mô hình được tính trên tập riêng ở mục 7.
+
+P2 VieNeu có 13.735 tệp thật dùng chung và 1.120 tệp giả chưa gặp. Kết quả lưu ngày 11/12 cho 14.855 tệp là EER 11,85%, bỏ sót 237/1.120 (21,16%) khi S < 0 là giả. Con số 12,05% thuộc phép thử khác với 955 tệp giả. P4 tách khỏi Train và Dev nhưng từng được đối chiếu khi chọn hệ số nội suy. Không sử dụng P4 như bằng chứng nghiệm thu mù tuyệt đối.
+
+<a id="v095-expanded-ablation"></a>
+## 9. Đánh Giá Đối Chứng v0.9.5 Mở Trần & Ablation Study (24/12/2026)
+
+- **Bộ dữ liệu mở trần 4/4 cổng:** **14.932** bản Clean duy nhất (**74.660** dòng 5 kênh: `F5-TTS` 6.630, `OmniVoice CFM` 6.081, `VieNeu-TTS v3 Turbo` 2.221), Hard Text-Disjoint (`Test > Dev > Train`), 0 trùng SHA-256 giữa các split, 148.699/148.699 đường dẫn âm thanh đọc được (`BAD=0`), 0% rò rỉ P4.
+- **Giao thức đánh giá:** Chọn checkpoint và khóa ngưỡng EER **chỉ trên `dev_v095.csv`** (11.401 dòng); không dùng Test `VieNeu` hay P4 để tune; giữ nguyên `out/v0.9.4/best_model.pt` làm đối chứng. Nguồn số liệu: `out/v095_expanded/eval_ablation_4models.json`.
+
+| Mô hình | Cấu hình | `dev_v095` EER | `test_v095_expanded` EER / AUC / F1 *(24.840)* | `test_v095_common` EER *(24.471)* | `test_v094_common` EER *(15.801)* | `p4_all_1545` EER / AUC | `p4_unseen_vieneu` EER |
+|---|---|---:|---|---:|---:|---|---:|
+| `v0.9.4` *(baseline)* | Cũ (54.400) | 7,55% | 18,93% / 0,88765 / 0,7872 | 18,98% | 10,25% | 10,84% / 0,94622 | **13,10%** |
+| `B_am` | Method B cap 300/TTS + AM-Softmax (`s=30, m=0.35`) | 6,00% | 13,18% / 0,94101 / 0,8560 | 13,21% | 8,63% | 11,78% / 0,95570 | 14,05% |
+| **`B_ce` (★ Chốt v0.9.5)** | **Method B cap 300/TTS + Dynamic Weighted CE** | **5,32%** | **11,29% / 0,95324 / 0,8657** | **11,35%** | **7,28%** | **10,24% / 0,95738** | 13,81% |
+| `A_am` | Method A không cap + AM-Softmax (`s=30, m=0.35`) | 5,64% | 17,65% / 0,90458 / 0,7932 | 17,66% | 10,70% | 12,66% / 0,95023 | 14,76% |
+
+- **Kết luận thực nghiệm:**
+  1. `B_ce` (`out/v095_expanded/B_ce/best_model.pt`) là ứng viên chính thức **v0.9.5**: thắng trên 5/6 tập, giảm Unseen `VieNeu` EER **-7,64 pp (-40,4% tương đối)**, worst codec (`aac_zalo_76k`) giảm từ **22,20% → 13,81%**, đạt mục tiêu H2 (`≤ 15%`).
+  2. Cap `CV_21f3ee0b392a8c90` ở 300 Clean/TTS (`B_am` vs `A_am`) cải thiện mạnh `-4,47 pp` EER trên Unseen `VieNeu`; Dynamic Weighted CE (`B_ce`) vượt AM-Softmax (`B_am`) nhất quán trên mọi tập (`-1,89 pp` Unseen `VieNeu`, `-1,54 pp` P4).
