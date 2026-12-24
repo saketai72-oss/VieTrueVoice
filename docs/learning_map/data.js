@@ -3,7 +3,7 @@ window.VTV_MAP_DATA = {
     "title": "Bản đồ học tập VieTrueVoice",
     "version": "v1.0 (B_ce) • W10+",
     "updated": "24/12/2026",
-    "branch": "codex/spoof-coverage-and-eval @ a574536 (v0.9.4 đang phục vụ live)",
+    "branch": "main @ tag v1.0.0 (v1.0 B_ce đang phục vụ live)",
     "checkpoint_sha256": "1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e"
   },
   "fundamentals": [
@@ -576,7 +576,7 @@ window.VTV_MAP_DATA = {
       "feature": "Ablation Study 4 mô hình v1.0 (chốt B_ce)",
       "phase": "v1.0",
       "status": "Đã có",
-      "note": "B_ce (cap 300/TTS + Dynamic Weighted CE) đạt 11,29% Unseen VieNeu (-7,64 pp vs v0.9.4), Dev 5,32%, P4 10,24%. 422 pytest đạt."
+      "note": "B_ce (cap 300/TTS + Dynamic Weighted CE) đạt 11,29% Unseen VieNeu (-7,64 pp vs v0.9.4), Dev 5,32%, P4 10,24%. 416 pytest đạt."
     }
   ],
   "timeline": [
@@ -650,7 +650,7 @@ window.VTV_MAP_DATA = {
       "start": 11,
       "end": 11,
       "status": "Hoàn tất",
-      "note": "24/12: chốt B_ce (Unseen VieNeu 11,29%, Dev 5,32%, P4 10,24%), 422 pytest"
+      "note": "24/12: chốt B_ce (Unseen VieNeu 11,29%, Dev 5,32%, P4 10,24%), 416 pytest"
     }
   ],
   "qna": [
@@ -686,7 +686,7 @@ window.VTV_MAP_DATA = {
     },
     {
       "cat": "Thực nghiệm",
-      "q": "Tại sao v0.9.4 vẫn được giữ làm checkpoint phục vụ dù F1 trung bình 3 seed cao hơn (84,83% vs 80,46%)?",
+      "q": "Tại sao v0.9.4 được giữ làm checkpoint phục vụ (trước khi thay bằng v1.0 B_ce) dù F1 trung bình 3 seed cao hơn (84,83% vs 80,46%)?",
       "a": "Vì bài toán phòng chống lừa đảo ưu tiên hạn chế bỏ sót giọng giả (FNR/APCER). v0.9.4 có EER thấp nhất (5,62% vs 6,68%) và FNR thấp hơn gần một nửa (4,99% vs 9,28%). Ngoài ra chênh lệch F1 ghép cặp có KTC 95% là [-0,95; +8,10] đpt (chứa 0), chưa đủ ý nghĩa thống kê để thay thế."
     },
     {
@@ -777,7 +777,7 @@ window.VTV_MAP_DATA = {
       "fnr": "4,99%",
       "fpr": "6,73%",
       "f1": "80,46%",
-      "note": "Checkpoint phục vụ chính thức; EER và FNR thấp nhất"
+      "note": "Baseline phục vụ trước v1.0; EER và FNR thấp nhất trong đợt 3 seed"
     },
     {
       "exp": "Seed 42 (Toàn tập)",

@@ -12,7 +12,7 @@
 - [x] Đóng gói W10 cục bộ. PDF 49 trang gồm 11 trang nhật ký và minh chứng cùng báo cáo 38 trang. Kiểm tra 58 mục điều hướng, 9 tệp nhúng, video 207,62 giây và 46 tệp trong ZIP. Hướng dẫn nộp, kịch bản 10 phút, ba câu vấn đáp và BM2 chưa ký nằm trong 04_Chuan_bi.
 - [x] 18/12/2026. Dựng lại 12 slide W10 theo mẫu HUTECH. Kiểm tra bản HTML ngoại tuyến, 8 mốc video, PDF dự phòng, 9 tệp nhúng và ZIP 46 tệp. Hướng dẫn nằm trong [howtorun.md](howtorun.md#trinh-chieu-w10).
 - [ ] Sinh viên đối chiếu nhận xét W09, nhật ký, checklist và cẩm nang trên LMS. Kiểm tra việc nộp AWS và nộp bài W10 trước 12 giờ ngày 18/12. Mang bản gốc BM2 đến buổi báo cáo chiều cùng ngày.
-- Chỉ chuẩn bị hồ sơ cục bộ. Chưa tạo tag v1.0. Checkpoint phục vụ vẫn là v0.9.4.
+- Đã phát hành tag v1.0.0 (24/12/2026). Checkpoint phục vụ hiện là v1.0 (B_ce, SHA-256 1768bc6b...df1e).
 
 ## Đề xuất sau W10 (Hoàn tất v1.0 • 24/12/2026)
 

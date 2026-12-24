@@ -903,7 +903,7 @@ def build_chapter_1(doc: docx.Document) -> None:
             ["W08", "Sinh đối xứng 6.445 tệp OmniVoice, huấn luyện V8.1/v0.9.4, hiệu chuẩn T=6,0.", "Đạt checkpoint phát hành head_blend_a0.75, kho Voice_Final 103.189 tệp và tối ưu VPS."],
             ["W09", "Kiểm chứng huấn luyện toàn tập 3 seed (9 epoch), đo CPU/GPU và kiểm thử Web/Bot.", "Cung cấp đầy đủ log epoch, phân tích độ nhạy văn bản, XAI và hồ sơ tái lập."],
             ["W10", "Triển khai công khai 0đ (Vercel + Modal + Private HF Hub), 5 mẫu VIVOS, 12 slide HUTECH.", "Khóa công khai CASE 01–02 & Tab Kiểm định; đóng gói hồ sơ và video demo 3p28s."],
-            ["v1.0", "Mở trần 14.932 bản Clean 4/4 (74.660 dòng 5 kênh) và Ablation Study 4 mô hình.", "Chốt ứng viên B_ce giảm Unseen VieNeu EER 18,93% → 11,29% (−7,64 pp), 422 pytest xanh."],
+            ["v1.0", "Mở trần 14.932 bản Clean 4/4 (74.660 dòng 5 kênh) và Ablation Study 4 mô hình.", "Chốt ứng viên B_ce giảm Unseen VieNeu EER 18,93% → 11,29% (−7,64 pp), 416 pytest xanh."],
         ],
         col_widths_cm=[1.5, 7.3, 7.2],
         center_cols={0},
@@ -1536,7 +1536,7 @@ def build_chapter_3(doc: docx.Document) -> None:
     add_heading(doc, 3, "3.2.1 Kiểm thử đơn vị TDD trên CI và bộ đánh giá AI Eval 30 tình huống")
     add_body(
         doc,
-        "Toàn bộ các khối chức năng trọng yếu gồm tiền xử lý âm thanh, nối lặp Repeat Padding, bộ nạp Magic Bytes, phân hoạch chống rò rỉ, hàm mất mát Dynamic Weighted CE / AM-Softmax, gộp điểm đa cửa sổ Consensus Asymmetric Veto, hiệu chuẩn nhiệt độ T = 6,0, trích xuất phổ forensics, REST API, Bot Telegram và tối ưu nạp ngoại tuyến VPS đều được bảo vệ bằng bộ kiểm thử tự động pytest theo quy trình TDD. Trên GitHub Actions CI mốc v0.9.4 (Run 47611120962, commit f2811dc), bộ kiểm thử đạt 401 bài vượt qua (3 bài bỏ qua hợp lệ trên Ubuntu runner do không gắn kho audio cục bộ); tới đợt hoàn thiện v1.0 (commit a574536), toàn bộ bộ kiểm thử cục bộ mở rộng đạt 422/422 bài xanh (0 lỗi, 63,30 giây). Danh sách 12 ca kiểm thử đại diện được trình bày tại Phụ lục 2.",
+        "Toàn bộ các khối chức năng trọng yếu gồm tiền xử lý âm thanh, nối lặp Repeat Padding, bộ nạp Magic Bytes, phân hoạch chống rò rỉ, hàm mất mát Dynamic Weighted CE / AM-Softmax, gộp điểm đa cửa sổ Consensus Asymmetric Veto, hiệu chuẩn nhiệt độ T = 6,0, trích xuất phổ forensics, REST API, Bot Telegram và tối ưu nạp ngoại tuyến VPS đều được bảo vệ bằng bộ kiểm thử tự động pytest theo quy trình TDD. Trên GitHub Actions CI mốc v0.9.4 (Run 47611120962, commit f2811dc), bộ kiểm thử đạt 401 bài vượt qua (3 bài bỏ qua hợp lệ trên Ubuntu runner do không gắn kho audio cục bộ); tới đợt hoàn thiện v1.0 (tag v1.0.0), toàn bộ bộ kiểm thử cục bộ mở rộng đạt 416/416 bài xanh (0 lỗi, 67,35 giây; GitHub Actions CI Success). Danh sách 12 ca kiểm thử đại diện được trình bày tại Phụ lục 2.",
     )
     add_body(
         doc,
@@ -2002,7 +2002,7 @@ def build_chapter_3(doc: docx.Document) -> None:
     )
     add_body(
         doc,
-        "Ba kết luận thực nghiệm rút ra rõ ràng từ Bảng 3.18: (1) ứng viên v1.0 B_ce thắng toàn diện trên 5/6 tập kiểm thử, kéo EER Unseen VieNeu-TTS v3 Turbo từ 18,93% xuống 11,29% (giảm 7,64 điểm phần trăm, tương đương 40,4% tương đối, đạt xa mục tiêu H2 ≤ 15%), hạ worst codec (Zalo AAC 76 kbps) từ 22,20% xuống 13,81%, giảm FNR xuống 3,76%, và cải thiện cả bộ P4 (10,84% → 10,24%, AUC 0,9574, Macro F1 0,8809); (2) việc giới hạn speaker chiếm ưu thế CV_21f3ee0b392a8c90 ở 300 Clean/TTS (B_am vs A_am) giúp giảm mạnh EER Unseen 4,47 điểm phần trăm (17,65% → 13,18%); và (3) với cùng dữ liệu cân bằng B, Dynamic Weighted CE (B_ce) vượt trội nhất quán so với AM-Softmax (B_am) trên mọi tập (11,29% vs 13,18% trên Unseen VieNeu; 5,32% vs 6,00% trên Dev; 10,24% vs 11,78% trên P4). Tại ngưỡng tối ưu EER của Dev (−11,536), FPR (APCER) trên test_v095_expanded còn ở mức 24,27%, nên khi thay thế bản phục vụ live v0.9.4 cần cân chỉnh ngưỡng vận hành trên Dev theo mức ưu tiên an ninh.",
+        "Ba kết luận thực nghiệm rút ra rõ ràng từ Bảng 3.18: (1) ứng viên v1.0 B_ce thắng toàn diện trên 5/6 tập kiểm thử, kéo EER Unseen VieNeu-TTS v3 Turbo từ 18,93% xuống 11,29% (giảm 7,64 điểm phần trăm, tương đương 40,4% tương đối, đạt xa mục tiêu H2 ≤ 15%), hạ worst codec (Zalo AAC 76 kbps) từ 22,20% xuống 13,81%, giảm FNR xuống 3,76%, và cải thiện cả bộ P4 (10,84% → 10,24%, AUC 0,9574, Macro F1 0,8809); (2) việc giới hạn speaker chiếm ưu thế CV_21f3ee0b392a8c90 ở 300 Clean/TTS (B_am vs A_am) giúp giảm mạnh EER Unseen 4,47 điểm phần trăm (17,65% → 13,18%); và (3) với cùng dữ liệu cân bằng B, Dynamic Weighted CE (B_ce) vượt trội nhất quán so với AM-Softmax (B_am) trên mọi tập (11,29% vs 13,18% trên Unseen VieNeu; 5,32% vs 6,00% trên Dev; 10,24% vs 11,78% trên P4). Tại ngưỡng tối ưu EER của Dev (−11,536), FPR (APCER) trên test_v095_expanded còn ở mức 24,27%, nên khi vận hành cần chốt ngưỡng theo mức ưu tiên an ninh: bản live hiện chạy ngưỡng 0,0 (chưa dùng ngưỡng −11,536 khóa trên Dev), nên các số liệu EER/FPR/FNR ở trên chỉ áp dụng đúng tại ngưỡng Dev đã khóa.",
     )
 
 
@@ -2030,7 +2030,7 @@ def build_chapter_4(doc: docx.Document) -> None:
     add_bullet(
         doc,
         "Mở rộng dữ liệu v1.0 và chốt ứng viên B_ce (24/12/2026 — ĐẠT H2 vượt trội): ",
-        "Sau khi siết chặt 4 cổng (G4 tương đối jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh, 0 trùng SHA-256) và hoàn tất Ablation Study 4 mô hình, ứng viên chính thức v1.0 B_ce (cap CV_21f3ee0b392a8c90 300/TTS + Dynamic Weighted CE) giảm mạnh EER Unseen VieNeu từ 18,93% xuống 11,29% (−7,64 điểm phần trăm, −40,4% tương đối), giảm Dev EER xuống 5,32%, Common v0.9.4 xuống 7,28% và P4 gộp xuống 10,24% (422/422 bài kiểm thử pytest xanh). Hệ thống trực tuyến (Modal/Vercel/HF Hub) đã được triển khai đồng bộ với checkpoint v1.0 B_ce (SHA-256: 1768bc6b...df1e) ở ngưỡng vận hành 0,0.",
+        "Sau khi siết chặt 4 cổng (G4 tương đối jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh, 0 trùng SHA-256) và hoàn tất Ablation Study 4 mô hình, ứng viên chính thức v1.0 B_ce (cap CV_21f3ee0b392a8c90 300/TTS + Dynamic Weighted CE) giảm mạnh EER Unseen VieNeu từ 18,93% xuống 11,29% (−7,64 điểm phần trăm, −40,4% tương đối), giảm Dev EER xuống 5,32%, Common v0.9.4 xuống 7,28% và P4 gộp xuống 10,24% (416/416 bài kiểm thử pytest xanh). Hệ thống trực tuyến (Modal/Vercel/HF Hub) đã được triển khai đồng bộ với checkpoint v1.0 B_ce (SHA-256: 1768bc6b...df1e) ở ngưỡng vận hành 0,0.",
     )
     add_bullet(
         doc,
@@ -2041,7 +2041,7 @@ def build_chapter_4(doc: docx.Document) -> None:
     add_heading(doc, 2, "4.2 Các đóng góp chính của đồ án")
     add_bullet(doc, "Đóng góp 1 — Kho dữ liệu tiếng Việt nén đa kênh đối xứng và kiểm soát chất lượng: ", "Hoàn thiện kho Voice_Final gồm 103.189 tệp âm thanh qua năm chuẩn nén viễn thông/OTT từ ba nguồn giọng thật và ba bộ sinh hiện đại (F5-TTS, OmniVoice CFM, VieNeu-TTS v3 Turbo), áp dụng bộ lọc bốn cổng chất lượng và quy trình kiểm toán chống rò rỉ minh bạch.")
     add_bullet(doc, "Đóng góp 2 — Cải tiến kiến trúc, hiệu chuẩn và suy luận thực tế: ", "Xây dựng mô hình SSL-AASIST tiếng Việt (94.830.662 tham số) kết hợp AM-Softmax, nội suy đầu phân loại head_blend_a0.75, gộp đa cửa sổ Consensus Asymmetric Veto, hiệu chuẩn độ tin cậy Platt T = 6,0 cùng xử lý đặc thù cho micro WebRTC và Bot Telegram; kiểm chứng ổn định trên ba seed toàn tập (9 epoch, 54.400 Train / 12.405 Dev / 15.980 Test).")
-    add_bullet(doc, "Đóng góp 3 — Sản phẩm phần mềm hoàn chỉnh và tuân thủ pháp lý sinh trắc học: ", "Đóng gói giao diện WebGL Forensics UI (/), Telegram Bot, dịch vụ FastAPI và cấu hình triển khai công khai 0đ (Vercel + Modal + Private HF Hub) không phụ thuộc tải mô hình nặng lúc khởi động, xử lý hoàn toàn trên RAM, ẩn danh log SHA-256 theo Luật 91/2025/QH15 và bảo vệ bởi 422/422 kiểm thử tự động pytest xanh.")
+    add_bullet(doc, "Đóng góp 3 — Sản phẩm phần mềm hoàn chỉnh và tuân thủ pháp lý sinh trắc học: ", "Đóng gói giao diện WebGL Forensics UI (/), Telegram Bot, dịch vụ FastAPI và cấu hình triển khai công khai 0đ (Vercel + Modal + Private HF Hub) không phụ thuộc tải mô hình nặng lúc khởi động, xử lý hoàn toàn trên RAM, ẩn danh log SHA-256 theo Luật 91/2025/QH15 và bảo vệ bởi 416/416 kiểm thử tự động pytest xanh.")
 
     add_heading(doc, 2, "4.3 Hạn chế hiện tại và mối đe dọa độ giá trị")
     add_body(
@@ -2146,7 +2146,7 @@ def build_appendices(doc: docx.Document) -> None:
     )
     add_table(
         doc,
-        "Bảng PL2.2: 12 ca kiểm thử đơn vị TDD đại diện trong bộ 422/422 bài kiểm thử pytest xanh",
+        "Bảng PL2.2: 12 ca kiểm thử đơn vị TDD đại diện trong bộ 416/416 bài kiểm thử pytest xanh",
         ["Mã", "Phân hệ", "Tình huống kiểm thử", "Kết quả xác minh"],
         [
             ["TC-01", "Loader", "Nạp luồng WAV 16 kHz mono qua BytesIO", "ĐẠT — Đúng shape (83.200,), sr = 16 kHz"],
@@ -2182,7 +2182,7 @@ def build_appendices(doc: docx.Document) -> None:
     add_heading(doc, 2, "Phụ lục 3. Khai báo tổng hợp sử dụng AI và minh chứng 3 chứng chỉ AWS Academy Gói A")
     add_body(
         doc,
-        "Trong suốt quá trình thực hiện đồ án (W01–W10 và đợt hoàn thiện v1.0), các công cụ AI (Antigravity Agent, Claude, Gemini) chỉ đóng vai trò trợ lý hỗ trợ tra cứu tài liệu, sinh khung mã kiểm thử TDD, hỗ trợ dàn trang CSS/Canvas và chuẩn hóa định dạng tài liệu. Mọi giả thuyết khoa học (CH1, CH2), quy tắc chống rò rỉ dữ liệu, quyết định kỹ thuật phản biện lại gợi ý của AI (ví dụ: bác bỏ huấn luyện lại khi chẩn đoán ra lỗi WebRTC squelch gating ở W07, khóa cứng VTV_ENABLE_LIVE_CLONE=false trên bản triển khai công khai ở W09, giữ checkpoint v0.9.4 thay vì dùng các lượt tinh chỉnh quá khớp ở đợt 3 seed, và yêu cầu đối chứng thực nghiệm Ablation Study thay vì mặc định AM-Softmax tốt hơn để chọn ra B_ce ở v1.0) cùng toàn bộ 422/422 kiểm thử tự động đều do sinh viên trực tiếp thực nghiệm và chịu trách nhiệm.",
+        "Trong suốt quá trình thực hiện đồ án (W01–W10 và đợt hoàn thiện v1.0), các công cụ AI (Antigravity Agent, Claude, Gemini) chỉ đóng vai trò trợ lý hỗ trợ tra cứu tài liệu, sinh khung mã kiểm thử TDD, hỗ trợ dàn trang CSS/Canvas và chuẩn hóa định dạng tài liệu. Mọi giả thuyết khoa học (CH1, CH2), quy tắc chống rò rỉ dữ liệu, quyết định kỹ thuật phản biện lại gợi ý của AI (ví dụ: bác bỏ huấn luyện lại khi chẩn đoán ra lỗi WebRTC squelch gating ở W07, khóa cứng VTV_ENABLE_LIVE_CLONE=false trên bản triển khai công khai ở W09, giữ checkpoint v0.9.4 làm baseline thay vì dùng các lượt tinh chỉnh quá khớp ở đợt 3 seed, và yêu cầu đối chứng thực nghiệm Ablation Study thay vì mặc định AM-Softmax tốt hơn để chọn ra B_ce ở v1.0) cùng toàn bộ 416/416 kiểm thử tự động đều do sinh viên trực tiếp thực nghiệm và chịu trách nhiệm.",
     )
     add_body(
         doc,
@@ -2219,7 +2219,7 @@ def build_appendices(doc: docx.Document) -> None:
             ["Hàm mất mát & class weights", "Dynamic Weighted CE · [0,472947, 0,527053] (52.135 spoof / 46.783 bona fide, không sampler)"],
             ["Cấu hình huấn luyện 2 pha", "batch_size = 8, accum_steps = 2 (eff = 16), AMP = True, P1 = 2 ep, P2 = 5 ep (404,6 phút)"],
             ["Epoch tốt nhất & ngưỡng Dev", "P2 Ep 5 · dev_EER = 5,32% · dev_locked_thr = −11,536 (peak VRAM 2.285 MB)"],
-            ["Kiểm thử & mã nguồn", "422/422 pytest xanh (63,30 s) · nhánh codex/spoof-coverage-and-eval @ commit a574536"],
+            ["Kiểm thử & mã nguồn", "416/416 pytest xanh (GitHub Actions CI Success) · nhánh main @ tag v1.0.0"],
         ],
         col_widths_cm=[5.0, 11.0],
         font_size=10.0,
