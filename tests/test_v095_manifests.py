@@ -1,4 +1,4 @@
-"""TDD integrity tests for VieTrueVoice v0.9.5 manifest builder and AM-Softmax class weights."""
+"""TDD integrity tests for VieTrueVoice v1.0 manifest builder and AM-Softmax class weights."""
 
 from __future__ import annotations
 

@@ -190,7 +190,7 @@ Bản cục bộ có 415 kiểm thử đạt và một cảnh báo audioop của
 P2 VieNeu có 13.735 tệp thật dùng chung và 1.120 tệp giả chưa gặp. Kết quả lưu ngày 11/12 cho 14.855 tệp là EER 11,85%, bỏ sót 237/1.120 (21,16%) khi S < 0 là giả. Con số 12,05% thuộc phép thử khác với 955 tệp giả. P4 tách khỏi Train và Dev nhưng từng được đối chiếu khi chọn hệ số nội suy. Không sử dụng P4 như bằng chứng nghiệm thu mù tuyệt đối.
 
 <a id="v095-expanded-ablation"></a>
-## 9. Đánh Giá Đối Chứng v0.9.5 Mở Trần & Ablation Study (24/12/2026)
+## 9. Đánh Giá Đối Chứng v1.0 Mở Trần & Ablation Study (24/12/2026)
 
 - **Bộ dữ liệu mở trần 4/4 cổng:** **14.932** bản Clean duy nhất (**74.660** dòng 5 kênh: `F5-TTS` 6.630, `OmniVoice CFM` 6.081, `VieNeu-TTS v3 Turbo` 2.221), Hard Text-Disjoint (`Test > Dev > Train`), 0 trùng SHA-256 giữa các split, 148.699/148.699 đường dẫn âm thanh đọc được (`BAD=0`), 0% rò rỉ P4.
 - **Giao thức đánh giá:** Chọn checkpoint và khóa ngưỡng EER **chỉ trên `dev_v095.csv`** (11.401 dòng); không dùng Test `VieNeu` hay P4 để tune; giữ nguyên `out/v0.9.4/best_model.pt` làm đối chứng. Nguồn số liệu: `out/v095_expanded/eval_ablation_4models.json`.
@@ -199,9 +199,9 @@ P2 VieNeu có 13.735 tệp thật dùng chung và 1.120 tệp giả chưa gặp.
 |---|---|---:|---|---:|---:|---|---:|
 | `v0.9.4` *(baseline)* | Cũ (54.400) | 7,55% | 18,93% / 0,88765 / 0,7872 | 18,98% | 10,25% | 10,84% / 0,94622 | **13,10%** |
 | `B_am` | Method B cap 300/TTS + AM-Softmax (`s=30, m=0.35`) | 6,00% | 13,18% / 0,94101 / 0,8560 | 13,21% | 8,63% | 11,78% / 0,95570 | 14,05% |
-| **`B_ce` (★ Chốt v0.9.5)** | **Method B cap 300/TTS + Dynamic Weighted CE** | **5,32%** | **11,29% / 0,95324 / 0,8657** | **11,35%** | **7,28%** | **10,24% / 0,95738** | 13,81% |
+| **`B_ce` (★ Chốt v1.0)** | **Method B cap 300/TTS + Dynamic Weighted CE** | **5,32%** | **11,29% / 0,95324 / 0,8657** | **11,35%** | **7,28%** | **10,24% / 0,95738** | 13,81% |
 | `A_am` | Method A không cap + AM-Softmax (`s=30, m=0.35`) | 5,64% | 17,65% / 0,90458 / 0,7932 | 17,66% | 10,70% | 12,66% / 0,95023 | 14,76% |
 
 - **Kết luận thực nghiệm:**
-  1. `B_ce` (`out/v095_expanded/B_ce/best_model.pt`) là ứng viên chính thức **v0.9.5**: thắng trên 5/6 tập, giảm Unseen `VieNeu` EER **-7,64 pp (-40,4% tương đối)**, worst codec (`aac_zalo_76k`) giảm từ **22,20% → 13,81%**, đạt mục tiêu H2 (`≤ 15%`).
+  1. `B_ce` (`out/v095_expanded/B_ce/best_model.pt`) là ứng viên chính thức **v1.0**: thắng trên 5/6 tập, giảm Unseen `VieNeu` EER **-7,64 pp (-40,4% tương đối)**, worst codec (`aac_zalo_76k`) giảm từ **22,20% → 13,81%**, đạt mục tiêu H2 (`≤ 15%`).
   2. Cap `CV_21f3ee0b392a8c90` ở 300 Clean/TTS (`B_am` vs `A_am`) cải thiện mạnh `-4,47 pp` EER trên Unseen `VieNeu`; Dynamic Weighted CE (`B_ce`) vượt AM-Softmax (`B_am`) nhất quán trên mọi tập (`-1,89 pp` Unseen `VieNeu`, `-1,54 pp` P4).

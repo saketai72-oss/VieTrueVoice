@@ -14,11 +14,11 @@
 - [ ] Sinh viên đối chiếu nhận xét W09, nhật ký, checklist và cẩm nang trên LMS. Kiểm tra việc nộp AWS và nộp bài W10 trước 12 giờ ngày 18/12. Mang bản gốc BM2 đến buổi báo cáo chiều cùng ngày.
 - Chỉ chuẩn bị hồ sơ cục bộ. Chưa tạo tag v1.0. Checkpoint phục vụ vẫn là v0.9.4.
 
-## Đề xuất sau W10 (Hoàn tất v0.9.5 • 24/12/2026)
+## Đề xuất sau W10 (Hoàn tất v1.0 • 24/12/2026)
 
 - [x] [Bổ sung clone đạt 4/4 cho F5-TTS, OmniVoice CFM và VieNeu-TTS](spoof-coverage-and-eval.md): hoàn tất mở trần **14.932 bản Clean 4/4** (`F5`: 6.630, `OmniVoice`: 6.081, `VieNeu`: 2.221 — 0% rò rỉ speaker/text/PCM/P4) và nén đủ **5/5 kênh codec (74.660 dòng)**.
-- [x] Dựng bộ manifest `v0.9.5` (Method B cap `CV_21f3ee0b392a8c90` ở 300 Clean/TTS, Method A không cap, Common Test disjoint), xác minh 100% 148.699 tệp âm thanh đọc được (`BAD=0`).
-- [x] Hoàn tất Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`) trên RTX 3050 4GB (ngưỡng khóa chặt trên `dev_v095.csv`) và **chốt ứng viên chính thức `v0.9.5` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev` **5,32%**, `test_v094_common` **7,28%**, `p4_all_1545` **10,24%**. Xem [chi tiết đối chứng](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
+- [x] Dựng bộ manifest `v1.0` (Method B cap `CV_21f3ee0b392a8c90` ở 300 Clean/TTS, Method A không cap, Common Test disjoint), xác minh 100% 148.699 tệp âm thanh đọc được (`BAD=0`).
+- [x] Hoàn tất Ablation Study 4 mô hình (`v0.9.4`, `B_am`, `B_ce`, `A_am`) trên RTX 3050 4GB (ngưỡng khóa chặt trên `dev_v095.csv`) và **chốt ứng viên chính thức `v1.0` là `B_ce`** (`out/v095_expanded/B_ce/best_model.pt`): giảm Unseen `VieNeu` EER từ **18,93% → 11,29%** (`-7,64 pp`, đạt H2 `≤ 15%`), `dev` **5,32%**, `test_v094_common` **7,28%**, `p4_all_1545` **10,24%**. Xem [chi tiết đối chứng](docs/STANDARDS_api-benchmarks.md#v095-expanded-ablation).
 
 ## Tiến độ kiểm định mô hình — 11/12/2026
 

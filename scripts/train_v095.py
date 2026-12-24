@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VieTrueVoice v0.9.5 2-phase trainer supporting ablation configs (B_am, B_ce, A_am).
+"""VieTrueVoice v1.0 2-phase trainer supporting ablation configs (B_am, B_ce, A_am).
 
 Preserves V8 hyperparameters (am_s=30.0, am_m=0.35, lr_phase1=1e-4, lr_backend=1e-5, lr_ssl=1e-6,
 batch_size=8, accum_steps=2, effective_batch=16, AMP=True, NO WeightedRandomSampler).

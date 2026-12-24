@@ -1,7 +1,7 @@
 window.VTV_MAP_DATA = {
   "meta": {
     "title": "Bản đồ học tập VieTrueVoice",
-    "version": "v0.9.5 (B_ce) • W10+",
+    "version": "v1.0 (B_ce) • W10+",
     "updated": "24/12/2026",
     "branch": "codex/spoof-coverage-and-eval @ a574536 (v0.9.4 đang phục vụ live)",
     "checkpoint_sha256": "1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e"
@@ -109,7 +109,7 @@ window.VTV_MAP_DATA = {
       "level": "Nâng cao",
       "intuition": "Chuyển âm thanh thành chuỗi mã rời rạc (token) bằng bộ lượng tử hóa vector dư (RVQ / NeuCodec), rồi dùng mô hình ngôn ngữ (Qwen LLM) đoán token tiếp theo.",
       "formula": "p(c_1:T) = Π p(c_t | c_<t, ref, text)",
-      "where_in_vtv": "Bộ sinh Unseen H2. Trên bộ mở rộng v0.9.5 (24.840 tệp, 2.221 Clean đạt 4/4): v0.9.4 đạt 18,93% EER, còn v0.9.5 B_ce kéo giảm còn 11,29% (-7,64 pp, đạt H2 ≤ 15%)."
+      "where_in_vtv": "Bộ sinh Unseen H2. Trên bộ mở rộng v1.0 (24.840 tệp, 2.221 Clean đạt 4/4): v0.9.4 đạt 18,93% EER, còn v1.0 B_ce kéo giảm còn 11,29% (-7,64 pp, đạt H2 ≤ 15%)."
     },
     {
       "topic": "Bài toán & TTS",
@@ -125,7 +125,7 @@ window.VTV_MAP_DATA = {
       "level": "Cơ bản",
       "intuition": "Không để cùng một người nói (hoặc cùng một câu chữ) xuất hiện ở cả Train và Test, nếu không mô hình chỉ 'học thuộc lòng' giọng hoặc câu đó thay vì học phát hiện giả mạo.",
       "formula": "Test (giữ nguyên) → Dev (lọc trùng) → Train (lọc trùng)",
-      "where_in_vtv": "V8 gốc còn trùng 15/38/3 khóa câu; sang v0.9.5 (23/12/2026) đã lọc triệt để Hard Text-Disjoint Test > Dev > Train, xác minh 0 trùng speaker/text/SHA-256 và 148.699/148.699 tệp đọc được (BAD=0)."
+      "where_in_vtv": "V8 gốc còn trùng 15/38/3 khóa câu; sang v1.0 (23/12/2026) đã lọc triệt để Hard Text-Disjoint Test > Dev > Train, xác minh 0 trùng speaker/text/SHA-256 và 148.699/148.699 tệp đọc được (BAD=0)."
     },
     {
       "topic": "Mô hình & Huấn luyện",
@@ -157,7 +157,7 @@ window.VTV_MAP_DATA = {
       "level": "Trung bình",
       "intuition": "Khi số mẫu thật và giả lệch nhau (ví dụ 47.000 thật vs 7.400 giả), loss không cân trọng số sẽ thiên về lớp đông. Tính trọng số nghịch đảo tần suất giúp phạt cân bằng hai lớp.",
       "formula": "w_c = N / (2 · N_c)  (KHÔNG dùng chung WeightedRandomSampler)",
-      "where_in_vtv": "src/training/losses.py (`loss_weights_from_counts`). Trong Ablation v0.9.5 (24/12/2026), B_ce [0.472947, 0.527053] thắng AM-Softmax (B_am) nhất quán trên mọi tập: Unseen VieNeu 11,29% vs 13,18%."
+      "where_in_vtv": "src/training/losses.py (`loss_weights_from_counts`). Trong Ablation v1.0 (24/12/2026), B_ce [0.472947, 0.527053] thắng AM-Softmax (B_am) nhất quán trên mọi tập: Unseen VieNeu 11,29% vs 13,18%."
     },
     {
       "topic": "Mô hình & Huấn luyện",
@@ -251,7 +251,7 @@ window.VTV_MAP_DATA = {
       "key_functions": "loss_weights_from_counts, freeze_ssl/unfreeze_ssl, training_history.csv",
       "depends_on": "MOD-PREP, MOD-MOD, torch AMP",
       "status": "Đã có",
-      "note": "Đã hoàn tất 3 seed v0.9.4 (11/12) và Ablation Study 4 mô hình v0.9.5 (B_am, B_ce, A_am) trên RTX 3050 (24/12/2026); chốt ứng viên v0.9.5 là B_ce."
+      "note": "Đã hoàn tất 3 seed v0.9.4 (11/12) và Ablation Study 4 mô hình v1.0 (B_am, B_ce, A_am) trên RTX 3050 (24/12/2026); chốt ứng viên v1.0 là B_ce."
     },
     {
       "code": "MOD-EVAL",
@@ -340,16 +340,16 @@ window.VTV_MAP_DATA = {
       "module": "Sinh dữ liệu & Lọc 4 cổng",
       "group": "Dữ liệu",
       "feature": "Ràng buộc Hard Text-Disjoint nghiêm ngặt trên V8 gốc",
-      "phase": "v0.9.5",
+      "phase": "v1.0",
       "status": "Đã có",
-      "note": "Manifest v0.9.5 lọc sạch Test > Dev > Train (loại 105 spoof, 217 bona Train, 49 Dev), 0 trùng SHA-256 clean_16khz giữa mọi cặp split."
+      "note": "Manifest v1.0 lọc sạch Test > Dev > Train (loại 105 spoof, 217 bona Train, 49 Dev), 0 trùng SHA-256 clean_16khz giữa mọi cặp split."
     },
     {
       "mcode": "MOD-DATA",
       "module": "Sinh dữ liệu & Lọc 4 cổng",
       "group": "Dữ liệu",
       "feature": "Mở trần 14.932 bản Clean đạt 4/4 cổng (74.660 dòng 5 kênh)",
-      "phase": "v0.9.5",
+      "phase": "v1.0",
       "status": "Đã có",
       "note": "F5 6.630 (Colab+Kaggle), OmniVoice 6.081 & VieNeu 2.221 (RTX 3050 2 pha); 0 exception, 100% 5/5 codec."
     },
@@ -358,7 +358,7 @@ window.VTV_MAP_DATA = {
       "module": "Sinh dữ liệu & Lọc 4 cổng",
       "group": "Dữ liệu",
       "feature": "Siết chặt mã kiểm tra G1–G4 (CER, ECAPA 4 enroll, CV/dF0)",
-      "phase": "v0.9.5",
+      "phase": "v1.0",
       "status": "Đã có",
       "note": "Commit e082dec + 47a4f3f: strict G1–G4 (CER≤8%, ECAPA tâm 4 enroll, dur≥1s, G4 jump_excess≤0,18)."
     },
@@ -573,8 +573,8 @@ window.VTV_MAP_DATA = {
       "mcode": "MOD-TRN",
       "module": "Huấn luyện & Xuất kết quả",
       "group": "Huấn luyện",
-      "feature": "Ablation Study 4 mô hình v0.9.5 (chốt B_ce)",
-      "phase": "v0.9.5",
+      "feature": "Ablation Study 4 mô hình v1.0 (chốt B_ce)",
+      "phase": "v1.0",
       "status": "Đã có",
       "note": "B_ce (cap 300/TTS + Dynamic Weighted CE) đạt 11,29% Unseen VieNeu (-7,64 pp vs v0.9.4), Dev 5,32%, P4 10,24%. 422 pytest đạt."
     }
@@ -645,7 +645,7 @@ window.VTV_MAP_DATA = {
       "note": "Vercel + Modal, 415 test, 12 slide (18/12), chờ nộp LMS"
     },
     {
-      "code": "v0.9.5",
+      "code": "v1.0",
       "name": "Mở trần 14.932 clone & Ablation 4 mô hình",
       "start": 11,
       "end": 11,
@@ -692,7 +692,7 @@ window.VTV_MAP_DATA = {
     {
       "cat": "Thực nghiệm",
       "q": "Hạn chế lớn nhất của bộ dữ liệu v0.9.4 và lý do có kế hoạch sau W10 là gì?",
-      "a": "Kiểm kê 11/12 phát hiện V8 gốc còn trùng câu (15/38/3), OmniVoice có điểm gán sẵn và G1–G4 chưa chặt. Sang v0.9.5 (24/12/2026) đã khắc phục hoàn toàn: vá G1–G4 (G4 jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh), xác minh 0 trùng SHA-256 và 148.699/148.699 tệp đọc được."
+      "a": "Kiểm kê 11/12 phát hiện V8 gốc còn trùng câu (15/38/3), OmniVoice có điểm gán sẵn và G1–G4 chưa chặt. Sang v1.0 (24/12/2026) đã khắc phục hoàn toàn: vá G1–G4 (G4 jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh), xác minh 0 trùng SHA-256 và 148.699/148.699 tệp đọc được."
     },
     {
       "cat": "Triển khai",
@@ -706,7 +706,7 @@ window.VTV_MAP_DATA = {
     },
     {
       "cat": "Thực nghiệm",
-      "q": "Vì sao v0.9.5 chọn Dynamic Weighted CE (B_ce) thay vì AM-Softmax (B_am) và vì sao phải cap CV_21f3ee0b392a8c90?",
+      "q": "Vì sao v1.0 chọn Dynamic Weighted CE (B_ce) thay vì AM-Softmax (B_am) và vì sao phải cap CV_21f3ee0b392a8c90?",
       "a": "Ablation Study 4 mô hình trên cùng giao thức (khóa ngưỡng chỉ trên Dev) chứng minh: (1) Cap CV_21f3ee0b392a8c90 về 300 Clean/TTS (giảm từ 22,56% → 5,75% Spoof Train) giúp B_am giảm Unseen VieNeu EER từ 17,65% → 13,18% (-4,47 pp); (2) Với cùng dữ liệu B, Dynamic Weighted CE (B_ce) thắng AM-Softmax (B_am) trên mọi tập (Unseen VieNeu 11,29% vs 13,18%, Dev 5,32% vs 6,00%, P4 10,24% vs 11,78%, FNR 3,76% vs 5,82%)."
     },
     {
@@ -717,7 +717,7 @@ window.VTV_MAP_DATA = {
   ],
   "benchmarks": [
     {
-      "exp": "v0.9.5 B_ce (★ Chốt ứng viên)",
+      "exp": "v1.0 B_ce (★ Chốt ứng viên)",
       "protocol": "test_v095_expanded (24.840)",
       "eer": "11,29%",
       "fnr": "3,76%",
@@ -726,7 +726,7 @@ window.VTV_MAP_DATA = {
       "note": "AUC 0,95324; worst AAC 13,81% (giảm -7,64 pp vs v0.9.4); đạt H2 ≤ 15%"
     },
     {
-      "exp": "v0.9.5 B_ce (Dev / Common / P4)",
+      "exp": "v1.0 B_ce (Dev / Common / P4)",
       "protocol": "dev 11.401 · common · P4 1.545",
       "eer": "5,32% / 7,28% / 10,24%",
       "fnr": "5,32% / 3,76% / 10,95%",
@@ -735,7 +735,7 @@ window.VTV_MAP_DATA = {
       "note": "Ngưỡng khóa trên Dev (-11,536); P4 AUC 0,95738"
     },
     {
-      "exp": "v0.9.5 B_am (Ablation Loss)",
+      "exp": "v1.0 B_am (Ablation Loss)",
       "protocol": "test_v095_expanded (24.840)",
       "eer": "13,18%",
       "fnr": "5,82%",
@@ -744,7 +744,7 @@ window.VTV_MAP_DATA = {
       "note": "Method B cap 300/TTS + AM-Softmax (s=30, m=0,35); P4 11,78%"
     },
     {
-      "exp": "v0.9.5 A_am (Ablation Cap)",
+      "exp": "v1.0 A_am (Ablation Cap)",
       "protocol": "test_v095_expanded (24.840)",
       "eer": "17,65%",
       "fnr": "6,47%",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified evaluation of VieTrueVoice v0.9.5 vs v0.9.4 baseline.
+"""Unified evaluation of VieTrueVoice v1.0 vs v0.9.4 baseline.
 
 Protocol:
   - Threshold (EER threshold) is chosen STRICTLY on Dev (dev_v095.csv).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build leak-free VieTrueVoice v0.9.5 manifests (Method B capped, Method A uncapped, Common Test).
+"""Build leak-free VieTrueVoice v1.0 manifests (Method B capped, Method A uncapped, Common Test).
 
 Guarantees:
   - Preserves v0.9.4 manifests untouched; writes all outputs to outputs_local/manifests/v095/.
@@ -312,7 +312,7 @@ def build_manifests(
     assert test_spks.isdisjoint(ACCEPTANCE_VOLUNTEERS), "Test contains P4 volunteers!"
     assert "SPK_0001" not in dev_spks and "SPK_0001" not in test_spks, "SPK_0001 leaked outside Train!"
 
-    # 4. Common Test subset (no norm_text overlap with v0.9.4 train OR v0.9.5 train_A/train_B)
+    # 4. Common Test subset (no norm_text overlap with v0.9.4 train OR v1.0 train_A/train_B)
     v94_train_texts = set(_norm_col(tr_v94)) - {""}
     v95_train_texts = set(_norm_col(train_A)) - {""}
     te_norm = _norm_col(test_df)

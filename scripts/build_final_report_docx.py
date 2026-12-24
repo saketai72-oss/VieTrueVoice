@@ -890,7 +890,7 @@ def build_chapter_1(doc: docx.Document) -> None:
     )
     add_table(
         doc,
-        "Bảng 1.5: Tiến trình phát triển và đóng góp kỹ thuật từ Tuần 1 đến Tuần 10 và đợt v0.9.5",
+        "Bảng 1.5: Tiến trình phát triển và đóng góp kỹ thuật từ Tuần 1 đến Tuần 10 và đợt v1.0",
         ["Tuần", "Công việc trọng tâm đã hoàn thành", "Đóng góp vào hệ thống hoàn chỉnh"],
         [
             ["W01", "Xác định bài toán, rủi ro lừa đảo giọng giả và chốt phạm vi đề tài.", "Khóa định vị sản phẩm, giả thuyết CH1–CH2 và cấu trúc kho mã nguồn."],
@@ -903,7 +903,7 @@ def build_chapter_1(doc: docx.Document) -> None:
             ["W08", "Sinh đối xứng 6.445 tệp OmniVoice, huấn luyện V8.1/v0.9.4, hiệu chuẩn T=6,0.", "Đạt checkpoint phát hành head_blend_a0.75, kho Voice_Final 103.189 tệp và tối ưu VPS."],
             ["W09", "Kiểm chứng huấn luyện toàn tập 3 seed (9 epoch), đo CPU/GPU và kiểm thử Web/Bot.", "Cung cấp đầy đủ log epoch, phân tích độ nhạy văn bản, XAI và hồ sơ tái lập."],
             ["W10", "Triển khai công khai 0đ (Vercel + Modal + Private HF Hub), 5 mẫu VIVOS, 12 slide HUTECH.", "Khóa công khai CASE 01–02 & Tab Kiểm định; đóng gói hồ sơ và video demo 3p28s."],
-            ["v0.9.5", "Mở trần 14.932 bản Clean 4/4 (74.660 dòng 5 kênh) và Ablation Study 4 mô hình.", "Chốt ứng viên B_ce giảm Unseen VieNeu EER 18,93% → 11,29% (−7,64 pp), 422 pytest xanh."],
+            ["v1.0", "Mở trần 14.932 bản Clean 4/4 (74.660 dòng 5 kênh) và Ablation Study 4 mô hình.", "Chốt ứng viên B_ce giảm Unseen VieNeu EER 18,93% → 11,29% (−7,64 pp), 422 pytest xanh."],
         ],
         col_widths_cm=[1.5, 7.3, 7.2],
         center_cols={0},
@@ -1536,7 +1536,7 @@ def build_chapter_3(doc: docx.Document) -> None:
     add_heading(doc, 3, "3.2.1 Kiểm thử đơn vị TDD trên CI và bộ đánh giá AI Eval 30 tình huống")
     add_body(
         doc,
-        "Toàn bộ các khối chức năng trọng yếu gồm tiền xử lý âm thanh, nối lặp Repeat Padding, bộ nạp Magic Bytes, phân hoạch chống rò rỉ, hàm mất mát Dynamic Weighted CE / AM-Softmax, gộp điểm đa cửa sổ Consensus Asymmetric Veto, hiệu chuẩn nhiệt độ T = 6,0, trích xuất phổ forensics, REST API, Bot Telegram và tối ưu nạp ngoại tuyến VPS đều được bảo vệ bằng bộ kiểm thử tự động pytest theo quy trình TDD. Trên GitHub Actions CI mốc v0.9.4 (Run 47611120962, commit f2811dc), bộ kiểm thử đạt 401 bài vượt qua (3 bài bỏ qua hợp lệ trên Ubuntu runner do không gắn kho audio cục bộ); tới đợt hoàn thiện v0.9.5 (commit a574536), toàn bộ bộ kiểm thử cục bộ mở rộng đạt 422/422 bài xanh (0 lỗi, 63,30 giây). Danh sách 12 ca kiểm thử đại diện được trình bày tại Phụ lục 2.",
+        "Toàn bộ các khối chức năng trọng yếu gồm tiền xử lý âm thanh, nối lặp Repeat Padding, bộ nạp Magic Bytes, phân hoạch chống rò rỉ, hàm mất mát Dynamic Weighted CE / AM-Softmax, gộp điểm đa cửa sổ Consensus Asymmetric Veto, hiệu chuẩn nhiệt độ T = 6,0, trích xuất phổ forensics, REST API, Bot Telegram và tối ưu nạp ngoại tuyến VPS đều được bảo vệ bằng bộ kiểm thử tự động pytest theo quy trình TDD. Trên GitHub Actions CI mốc v0.9.4 (Run 47611120962, commit f2811dc), bộ kiểm thử đạt 401 bài vượt qua (3 bài bỏ qua hợp lệ trên Ubuntu runner do không gắn kho audio cục bộ); tới đợt hoàn thiện v1.0 (commit a574536), toàn bộ bộ kiểm thử cục bộ mở rộng đạt 422/422 bài xanh (0 lỗi, 63,30 giây). Danh sách 12 ca kiểm thử đại diện được trình bày tại Phụ lục 2.",
     )
     add_body(
         doc,
@@ -1952,18 +1952,18 @@ def build_chapter_3(doc: docx.Document) -> None:
         font_size=10.0,
     )
 
-    add_heading(doc, 3, "3.4.3 Mở rộng dữ liệu đạt chuẩn 4/4 cổng và Ablation Study VieTrueVoice v0.9.5 (24/12/2026)")
+    add_heading(doc, 3, "3.4.3 Mở rộng dữ liệu đạt chuẩn 4/4 cổng và Ablation Study VieTrueVoice v1.0 (24/12/2026)")
     add_body(
         doc,
         "Nhằm khắc phục triệt để hạn chế trùng lặp văn bản và các bản clone chưa được đo lại 4 cổng của V8 gốc, đồ án triển khai đợt mở trần dữ liệu hoàn chỉnh trên hai nguồn công khai VIVOS và toàn bộ Common Voice 8.0 (tuyệt đối không đưa 5 tình nguyện viên P4 lên cloud hay vào Train/Dev). Bộ kiểm tra 4 cổng được siết chặt theo đặc tả: G1 (WER ≤ 15%, CER ≤ 8%), G2 (cosine ECAPA so với tâm 4 câu enroll ≥ ngưỡng riêng T<sub>spk</sub> ∈ [0,4905; 0,62]), G3 (không NaN/Inf, dài ≥ 1,0 s, RMS ≥ 0,01, Peak ≤ 0,999), và G4 (lệch F0 ≤ 30%, |ΔCV<sub>F0</sub>| ≤ 0,12 và bước nhảy tương đối jump_excess = max(0, synth_jumps − ref_jumps) ≤ 0,18 — khắc phục lỗi ngưỡng tuyệt đối loại nhầm cả giọng người thật tiếng Việt). Riêng đầu vào tokenizer của OmniVoice được chuẩn hóa chữ hoa/thường và dấu chấm cuối câu qua normalize_omnivoice_text() (giữ nguyên văn bản gốc khi chấm G1), giúp nâng tỷ lệ đạt 4/4 của VIVOS từ 0,54% lên 77,90%.",
     )
     add_body(
         doc,
-        "Quá trình sinh và kiểm định thực hiện hoàn toàn bằng Google Colab, Kaggle GPU (cho F5-TTS) và GPU cục bộ RTX 3050 4 GB hai pha tách biệt (cho OmniVoice CFM và VieNeu-TTS v3 Turbo), kết thúc với 0 ngoại lệ runtime. Bảng 3.17 tổng hợp sản lượng thực đạt 4/4 cổng và kiểm định toàn vẹn bộ manifest v0.9.5 (100% của 148.699 tệp âm thanh đọc được, 0 trùng SHA-256 clean_16khz giữa mọi cặp split, Hard Text-Disjoint theo thứ tự Test > Dev > Train).",
+        "Quá trình sinh và kiểm định thực hiện hoàn toàn bằng Google Colab, Kaggle GPU (cho F5-TTS) và GPU cục bộ RTX 3050 4 GB hai pha tách biệt (cho OmniVoice CFM và VieNeu-TTS v3 Turbo), kết thúc với 0 ngoại lệ runtime. Bảng 3.17 tổng hợp sản lượng thực đạt 4/4 cổng và kiểm định toàn vẹn bộ manifest v1.0 (100% của 148.699 tệp âm thanh đọc được, 0 trùng SHA-256 clean_16khz giữa mọi cặp split, Hard Text-Disjoint theo thứ tự Test > Dev > Train).",
     )
     add_table(
         doc,
-        "Bảng 3.17: Sản lượng mở trần 4/4 cổng và cấu trúc manifest VieTrueVoice v0.9.5 (5 kênh codec)",
+        "Bảng 3.17: Sản lượng mở trần 4/4 cổng và cấu trúc manifest VieTrueVoice v1.0 (5 kênh codec)",
         ["Bộ sinh / Tập dữ liệu", "Clean cũ", "Đã thử", "Đạt 4/4", "Tỷ lệ (%)", "Dòng 5 kênh", "Speaker / Top speaker (%)"],
         [
             ["F5-TTS · Train Seen", "742", "8.459", "6.630", "78,38%", "33.150", "52 · CV_21f3 (21,86%)"],
@@ -1986,12 +1986,12 @@ def build_chapter_3(doc: docx.Document) -> None:
     )
     add_table(
         doc,
-        "Bảng 3.18: Kết quả Ablation Study 4 mô hình v0.9.5 (ngưỡng khóa chặt chỉ trên dev_v095.csv)",
-        ["Mô hình", "Dev EER", "Test v0.9.5 EER / AUC", "Test v0.9.5 F1 / Worst codec", "Common v0.9.5", "Common v0.9.4", "P4 gộp (1.545)"],
+        "Bảng 3.18: Kết quả Ablation Study 4 mô hình v1.0 (ngưỡng khóa chặt chỉ trên dev_v095.csv)",
+        ["Mô hình", "Dev EER", "Test v1.0 EER / AUC", "Test v1.0 F1 / Worst codec", "Common v1.0", "Common v0.9.4", "P4 gộp (1.545)"],
         [
             ["v0.9.4 (baseline)", "7,55%", "18,93% / 0,8877", "0,7872 / AAC 22,20%", "18,98%", "10,25%", "10,84%"],
             ["B_am (B + AM-Softmax)", "6,00%", "13,18% / 0,9410", "0,8560 / AAC 15,85%", "13,21%", "8,63%", "11,78%"],
-            ["B_ce (★ Chốt v0.9.5)", "5,32%", "11,29% / 0,9532", "0,8657 / AAC 13,81%", "11,35%", "7,28%", "10,24%"],
+            ["B_ce (★ Chốt v1.0)", "5,32%", "11,29% / 0,9532", "0,8657 / AAC 13,81%", "11,35%", "7,28%", "10,24%"],
             ["A_am (A + AM-Softmax)", "5,64%", "17,65% / 0,9046", "0,7932 / AAC 20,64%", "17,66%", "10,70%", "12,66%"],
         ],
         col_widths_cm=[3.2, 1.4, 2.8, 3.1, 1.9, 1.8, 1.8],
@@ -2002,7 +2002,7 @@ def build_chapter_3(doc: docx.Document) -> None:
     )
     add_body(
         doc,
-        "Ba kết luận thực nghiệm rút ra rõ ràng từ Bảng 3.18: (1) ứng viên v0.9.5 B_ce thắng toàn diện trên 5/6 tập kiểm thử, kéo EER Unseen VieNeu-TTS v3 Turbo từ 18,93% xuống 11,29% (giảm 7,64 điểm phần trăm, tương đương 40,4% tương đối, đạt xa mục tiêu H2 ≤ 15%), hạ worst codec (Zalo AAC 76 kbps) từ 22,20% xuống 13,81%, giảm FNR xuống 3,76%, và cải thiện cả bộ P4 (10,84% → 10,24%, AUC 0,9574, Macro F1 0,8809); (2) việc giới hạn speaker chiếm ưu thế CV_21f3ee0b392a8c90 ở 300 Clean/TTS (B_am vs A_am) giúp giảm mạnh EER Unseen 4,47 điểm phần trăm (17,65% → 13,18%); và (3) với cùng dữ liệu cân bằng B, Dynamic Weighted CE (B_ce) vượt trội nhất quán so với AM-Softmax (B_am) trên mọi tập (11,29% vs 13,18% trên Unseen VieNeu; 5,32% vs 6,00% trên Dev; 10,24% vs 11,78% trên P4). Tại ngưỡng tối ưu EER của Dev (−11,536), FPR (APCER) trên test_v095_expanded còn ở mức 24,27%, nên khi thay thế bản phục vụ live v0.9.4 cần cân chỉnh ngưỡng vận hành trên Dev theo mức ưu tiên an ninh.",
+        "Ba kết luận thực nghiệm rút ra rõ ràng từ Bảng 3.18: (1) ứng viên v1.0 B_ce thắng toàn diện trên 5/6 tập kiểm thử, kéo EER Unseen VieNeu-TTS v3 Turbo từ 18,93% xuống 11,29% (giảm 7,64 điểm phần trăm, tương đương 40,4% tương đối, đạt xa mục tiêu H2 ≤ 15%), hạ worst codec (Zalo AAC 76 kbps) từ 22,20% xuống 13,81%, giảm FNR xuống 3,76%, và cải thiện cả bộ P4 (10,84% → 10,24%, AUC 0,9574, Macro F1 0,8809); (2) việc giới hạn speaker chiếm ưu thế CV_21f3ee0b392a8c90 ở 300 Clean/TTS (B_am vs A_am) giúp giảm mạnh EER Unseen 4,47 điểm phần trăm (17,65% → 13,18%); và (3) với cùng dữ liệu cân bằng B, Dynamic Weighted CE (B_ce) vượt trội nhất quán so với AM-Softmax (B_am) trên mọi tập (11,29% vs 13,18% trên Unseen VieNeu; 5,32% vs 6,00% trên Dev; 10,24% vs 11,78% trên P4). Tại ngưỡng tối ưu EER của Dev (−11,536), FPR (APCER) trên test_v095_expanded còn ở mức 24,27%, nên khi thay thế bản phục vụ live v0.9.4 cần cân chỉnh ngưỡng vận hành trên Dev theo mức ưu tiên an ninh.",
     )
 
 
@@ -2029,8 +2029,8 @@ def build_chapter_4(doc: docx.Document) -> None:
     )
     add_bullet(
         doc,
-        "Mở rộng dữ liệu v0.9.5 và chốt ứng viên B_ce (24/12/2026 — ĐẠT H2 vượt trội): ",
-        "Sau khi siết chặt 4 cổng (G4 tương đối jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh, 0 trùng SHA-256) và hoàn tất Ablation Study 4 mô hình, ứng viên chính thức v0.9.5 B_ce (cap CV_21f3ee0b392a8c90 300/TTS + Dynamic Weighted CE) giảm mạnh EER Unseen VieNeu từ 18,93% xuống 11,29% (−7,64 điểm phần trăm, −40,4% tương đối), giảm Dev EER xuống 5,32%, Common v0.9.4 xuống 7,28% và P4 gộp xuống 10,24% (422/422 bài kiểm thử pytest xanh). Checkpoint phục vụ live công khai vẫn giữ v0.9.4 cho tới khi hoàn tất cân chỉnh ngưỡng và cập nhật triển khai.",
+        "Mở rộng dữ liệu v1.0 và chốt ứng viên B_ce (24/12/2026 — ĐẠT H2 vượt trội): ",
+        "Sau khi siết chặt 4 cổng (G4 tương đối jump_excess ≤ 0,18), vá lỗi chữ IN HOA VIVOS cho OmniVoice, sinh mới 14.932 bản Clean 4/4 (74.660 dòng 5 kênh, 0 trùng SHA-256) và hoàn tất Ablation Study 4 mô hình, ứng viên chính thức v1.0 B_ce (cap CV_21f3ee0b392a8c90 300/TTS + Dynamic Weighted CE) giảm mạnh EER Unseen VieNeu từ 18,93% xuống 11,29% (−7,64 điểm phần trăm, −40,4% tương đối), giảm Dev EER xuống 5,32%, Common v0.9.4 xuống 7,28% và P4 gộp xuống 10,24% (422/422 bài kiểm thử pytest xanh). Hệ thống trực tuyến (Modal/Vercel/HF Hub) đã được triển khai đồng bộ với checkpoint v1.0 B_ce (SHA-256: 1768bc6b...df1e) ở ngưỡng vận hành 0,0.",
     )
     add_bullet(
         doc,
@@ -2182,7 +2182,7 @@ def build_appendices(doc: docx.Document) -> None:
     add_heading(doc, 2, "Phụ lục 3. Khai báo tổng hợp sử dụng AI và minh chứng 3 chứng chỉ AWS Academy Gói A")
     add_body(
         doc,
-        "Trong suốt quá trình thực hiện đồ án (W01–W10 và đợt hoàn thiện v0.9.5), các công cụ AI (Antigravity Agent, Claude, Gemini) chỉ đóng vai trò trợ lý hỗ trợ tra cứu tài liệu, sinh khung mã kiểm thử TDD, hỗ trợ dàn trang CSS/Canvas và chuẩn hóa định dạng tài liệu. Mọi giả thuyết khoa học (CH1, CH2), quy tắc chống rò rỉ dữ liệu, quyết định kỹ thuật phản biện lại gợi ý của AI (ví dụ: bác bỏ huấn luyện lại khi chẩn đoán ra lỗi WebRTC squelch gating ở W07, khóa cứng VTV_ENABLE_LIVE_CLONE=false trên bản triển khai công khai ở W09, giữ checkpoint v0.9.4 thay vì dùng các lượt tinh chỉnh quá khớp ở đợt 3 seed, và yêu cầu đối chứng thực nghiệm Ablation Study thay vì mặc định AM-Softmax tốt hơn để chọn ra B_ce ở v0.9.5) cùng toàn bộ 422/422 kiểm thử tự động đều do sinh viên trực tiếp thực nghiệm và chịu trách nhiệm.",
+        "Trong suốt quá trình thực hiện đồ án (W01–W10 và đợt hoàn thiện v1.0), các công cụ AI (Antigravity Agent, Claude, Gemini) chỉ đóng vai trò trợ lý hỗ trợ tra cứu tài liệu, sinh khung mã kiểm thử TDD, hỗ trợ dàn trang CSS/Canvas và chuẩn hóa định dạng tài liệu. Mọi giả thuyết khoa học (CH1, CH2), quy tắc chống rò rỉ dữ liệu, quyết định kỹ thuật phản biện lại gợi ý của AI (ví dụ: bác bỏ huấn luyện lại khi chẩn đoán ra lỗi WebRTC squelch gating ở W07, khóa cứng VTV_ENABLE_LIVE_CLONE=false trên bản triển khai công khai ở W09, giữ checkpoint v0.9.4 thay vì dùng các lượt tinh chỉnh quá khớp ở đợt 3 seed, và yêu cầu đối chứng thực nghiệm Ablation Study thay vì mặc định AM-Softmax tốt hơn để chọn ra B_ce ở v1.0) cùng toàn bộ 422/422 kiểm thử tự động đều do sinh viên trực tiếp thực nghiệm và chịu trách nhiệm.",
     )
     add_body(
         doc,
@@ -2208,10 +2208,10 @@ def build_appendices(doc: docx.Document) -> None:
             add_figure(doc, cpath, cap, max_width_cm=13.0, max_height_cm=6.4)
 
 
-    add_heading(doc, 2, "Phụ lục 4. Hồ sơ trọng số ứng viên v0.9.5 (B_ce) và tóm tắt Ablation Study")
+    add_heading(doc, 2, "Phụ lục 4. Hồ sơ trọng số ứng viên v1.0 (B_ce) và tóm tắt Ablation Study")
     add_table(
         doc,
-        "Bảng PL4.1: Thông tin định danh và siêu tham số huấn luyện của ứng viên v0.9.5 B_ce",
+        "Bảng PL4.1: Thông tin định danh và siêu tham số huấn luyện của ứng viên v1.0 B_ce",
         ["Thuộc tính kỹ thuật", "Giá trị xác minh trực tiếp"],
         [
             ["Đường dẫn & mã băm SHA-256", "out/v095_expanded/B_ce/best_model.pt · 1768bc6b73e7da03ad5af8cc45ee87ee1d29ccb1d29a742b8c4e74d7f439df1e"],

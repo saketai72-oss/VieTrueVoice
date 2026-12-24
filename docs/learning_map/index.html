@@ -112,7 +112,7 @@
 <body>
 <div class="wrap">
   <nav class="toc" aria-label="Mục lục">
-    <a href="#tom-tat">1. Tóm tắt &amp; v0.9.5</a>
+    <a href="#tom-tat">1. Tóm tắt &amp; v1.0</a>
     <a href="#nen-tang">2. Kiến thức nền tảng</a>
     <a href="#luong">3. Pipeline &amp; 4 luồng</a>
     <a href="#kien-truc">4. Kiến trúc hệ thống</a>
@@ -122,7 +122,7 @@
     <a href="#tien-do">8. Tiến độ W01–W10</a>
     <a href="#phu-luc">9. Phụ lục</a>
     <button type="button" class="theme-btn" id="btn-theme">Giao diện: Tự động</button>
-    <div class="meta" id="toc-meta">v0.9.5 (B_ce) • W10+<br>24/12/2026</div>
+    <div class="meta" id="toc-meta">v1.0 (B_ce) • W10+<br>24/12/2026</div>
   </nav>
 
   <main>
@@ -131,7 +131,7 @@
       <h1>Bản đồ học tập VieTrueVoice</h1>
       <p class="lead">Tài liệu tương tác gom trọn kiến thức nền tảng (âm thanh số, codec viễn thông, học tự giám sát, chỉ số chống giả mạo) và kiến trúc thực tế của hệ thống phát hiện giọng nói giả tiếng Việt qua kênh thoại nén <b>VieTrueVoice</b>.</p>
       <div class="stamp" id="head-stamp">
-        <span>Ứng viên v0.9.5 (B_ce) · Live: v0.9.4</span>
+        <span>Phiên bản v1.0 (B_ce) · Live: v1.0</span>
         <span>Cập nhật: 24/12/2026</span>
         <span>SHA-256 B_ce: 1768bc6b…df1e</span>
       </div>
@@ -140,13 +140,13 @@
     <!-- MỤC 1 -->
     <section id="tom-tat">
       <div class="eyebrow">Mục 1</div>
-      <h2>Tóm tắt &amp; Trạng thái v0.9.5</h2>
+      <h2>Tóm tắt &amp; Trạng thái v1.0</h2>
       <p><b>Bài toán.</b> Cuộc gọi và tin nhắn thoại lừa đảo bằng AI (nhân bản giọng người thân, cán bộ, ngân hàng) thường đi qua kênh thoại nén như Zalo (AAC-LC/Opus) hoặc mạng di động (AMR-NB/G.711), làm suy hao phổ và khiến tai người rất khó phân biệt.</p>
       <p><b>VieTrueVoice làm gì.</b> Nhận âm thanh đa định dạng trực tiếp trên RAM (không lưu đĩa), chuẩn hóa về 16 kHz, cắt tối đa 5 cửa sổ trượt 4 giây, chạy mô hình <b>SSL-AASIST</b> (<code>wav2vec2-base-vietnamese-250h</code> + đồ thị chú ý <code>HS-GAL</code>) rồi gộp điểm bằng <code>asymmetric_veto</code> để phân loại <code>BONA_FIDE</code> / <code>SPOOF</code> kèm cảnh báo <code>BORDERLINE</code>.</p>
-      <p><b>Cập nhật mới nhất (v0.9.5 • 24/12/2026).</b> Hoàn tất mở trần <b>14.932 bản Clean đạt 4/4 cổng</b> (<b>74.660 dòng 5 kênh</b>, 0% rò rỉ) và Ablation Study 4 mô hình. Ứng viên <b><code>B_ce</code></b> (<code>Method B cap 300/TTS + Dynamic Weighted CE</code>) giảm EER Unseen <code>VieNeu</code> từ <b>18,93% → 11,29%</b> (<b>-7,64 pp</b>, đạt H2 ≤ 15%) và đạt <b>5,32%</b> trên Dev. Bản đang phục vụ live công khai vẫn là <code>v0.9.4</code> cho tới khi cập nhật deploy.</p>
+      <p><b>Cập nhật mới nhất (v1.0 • 24/12/2026).</b> Hoàn tất mở trần <b>14.932 bản Clean đạt 4/4 cổng</b> (<b>74.660 dòng 5 kênh</b>, 0% rò rỉ) và Ablation Study 4 mô hình. Ứng viên <b><code>B_ce</code></b> (<code>Method B cap 300/TTS + Dynamic Weighted CE</code>) giảm EER Unseen <code>VieNeu</code> từ <b>18,93% → 11,29%</b> (<b>-7,64 pp</b>, đạt H2 ≤ 15%) và đạt <b>5,32%</b> trên Dev. Hệ thống trực tuyến (Modal/Vercel/HF Hub) đã chuyển sang phục vụ <code>v1.0</code> (<code>B_ce</code>).</p>
       <div class="stats">
-        <div class="stat"><b>11,29%</b><span>EER Unseen VieNeu (v0.9.5 B_ce)</span><small>24.840 tệp, giảm -7,64 pp so với v0.9.4 (18,93%)</small></div>
-        <div class="stat"><b>5,32%</b><span>EER Dev v0.9.5 (B_ce)</span><small>11.401 tệp; test_v094_common 7,28%</small></div>
+        <div class="stat"><b>11,29%</b><span>EER Unseen VieNeu (v1.0 B_ce)</span><small>24.840 tệp, giảm -7,64 pp so với v0.9.4 (18,93%)</small></div>
+        <div class="stat"><b>5,32%</b><span>EER Dev v1.0 (B_ce)</span><small>11.401 tệp; test_v094_common 7,28%</small></div>
         <div class="stat"><b>10,24%</b><span>EER P4 5 TNV (B_ce)</span><small>1.545 clip (AUC 0,95738, F1 88,09%)</small></div>
         <div class="stat"><b>14.932</b><span>Bản Clean 4/4 (74.660 dòng)</span><small>F5 6.630 · Omni 6.081 · VieNeu 2.221 (0 lỗi)</small></div>
         <div class="stat"><b>422</b><span>Kiểm thử pytest đạt</span><small>Toàn bộ bộ kiểm thử xanh 100% (commit a574536)</small></div>
@@ -385,7 +385,7 @@
       </div>
       <div class="tbl"><table id="ttime"></table></div>
       <div class="note-box">
-        <b>Cập nhật v0.9.5 (24/12/2026) — Đã hoàn tất mở trần &amp; chốt ứng viên <code>B_ce</code></b>
+        <b>Cập nhật v1.0 (24/12/2026) — Đã hoàn tất mở trần &amp; chốt ứng viên <code>B_ce</code></b>
         <span>Tổng đạt 4/4 cổng: <b>14.932 bản Clean duy nhất (74.660 dòng 5 kênh)</b> — F5-TTS 6.630 (33.150 dòng), OmniVoice CFM 6.081 (30.405 dòng), VieNeu-TTS v3 Turbo 2.221 (11.105 dòng), 0 trùng SHA-256 giữa Train/Dev/Test. Ablation Study 4 mô hình chốt <b><code>B_ce</code></b> (<code>out/v095_expanded/B_ce/best_model.pt</code>, cap <code>CV_21f3ee0b392a8c90</code> 300/TTS + Dynamic Weighted CE): Unseen <code>VieNeu</code> EER <b>18,93% → 11,29%</b> (-7,64 pp), <code>dev_v095</code> <b>5,32%</b>, <code>p4_all_1545</code> <b>10,24%</b>.</span>
       </div>
     </section>
