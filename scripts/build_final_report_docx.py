@@ -1519,6 +1519,13 @@ def build_chapter_3(doc: docx.Document) -> None:
         doc,
         "Song song với giao diện Web, Bot Telegram (src/app/bot.py) tiếp nhận tin nhắn thoại chuyển tiếp hoặc ghi âm trực tiếp, giải mã in-memory qua BytesIO và phản hồi tức thì trong hộp chat. Khắc phục hiện tượng cổng khử nhiễu phần cứng (OS Noise-Gate) trên điện thoại iOS/Android cắt phẳng nền âm học gây báo nhầm giọng thật, Bot bổ sung micro comfort dither 0,0012 (−58 dBFS) riêng cho nhánh message.voice (giữ nguyên waveform gốc cho tệp tải lên message.audio và API /api/v1/predict), giúp tỷ lệ nhận đúng giọng thật mô phỏng mic điện thoại tăng từ 46,7% lên 100,0% trên SPK_0001 và từ 83,3% lên 95,8% trên năm tình nguyện viên trong khi vẫn chặn 100% cả ba bộ sinh TTS.",
     )
+    add_figure(
+        doc,
+        ASSETS / "v1_telegram_demo.png",
+        "Hình 3.5b: Minh họa thực tế Bot Telegram (@vitruevoice_tai_bot) chạy v1.0.0 (B_ce, ngưỡng −11,5357) phân loại trực tiếp mẫu thật VIVOS (+15,8966) và mẫu giả Zalo Opus (−13,8870)",
+        max_width_cm=11.5,
+        max_height_cm=6.4,
+    )
     add_body(
         doc,
         "Để tối ưu triển khai 24/7 trên máy chủ VPS CPU dung lượng RAM hạn chế (commit f2811dc), đồ án đóng gói Dockerfile.deploy, docker-compose.deploy.yml và trình khởi chạy hợp nhất scripts/run_vps.py cho phép FastAPI Web UI và Telegram Bot chia sẻ duy nhất một phiên bản mô hình trong một tiến trình. Tệp cấu hình src/models/wav2vec2_vn_config.json (2,17 KB) kết hợp khởi tạo trên thiết bị meta (torch.device('meta') và assign=True) giúp loại bỏ hoàn toàn bước tải 1,44 GB từ Hugging Face Hub và giảm phân nửa lượng RAM đỉnh lúc nạp. Về bảo mật DevSecOps (Hình 3.6), hệ thống thực thi đồng thời hai lớp phòng vệ: (1) Zero-Persistence RAM và ẩn danh SHA-256 (0 byte âm thanh lưu đĩa qua 299 lượt chạy); và (2) kiểm tra Magic Bytes chặn tệp giả đuôi trả HTTP 400, vận hành container dưới quyền không đặc quyền appuser và xác thực webhook Zalo bằng chữ ký HMAC-SHA256 dùng hàm so sánh hằng số thời gian hmac.compare_digest.",
